@@ -990,4 +990,122 @@ contemporary: [
 
 },
 
+japan: {
+
+jomon: [
+  { theme:'society', icon:'🏚️', q:'三内丸山遺跡',
+    title:{ zh:'三內丸山：五千年前的大型聚落', en:'Sannai-Maruyama, a great village of 5,000 years ago', fr:'Sannai-Maruyama, un grand village d’il y a 5 000 ans' },
+    text:{ zh:'青森的三內丸山遺址曾有數百人定居長達一千五百年，最引人注目的是六根直徑約一公尺的栗木大柱痕跡，現場重建了高約十五公尺的木造建築。北海道與北東北的繩文遺址群在 2021 年列入世界遺產。',
+      en:'Sannai-Maruyama in Aomori was home to hundreds of people for some 1,500 years; most striking are the holes of six chestnut pillars about a metre thick, and a fifteen-metre wooden structure has been rebuilt on site. The Jōmon sites of Hokkaido and northern Tōhoku became a World Heritage site in 2021.',
+      fr:'Sannai-Maruyama, à Aomori, abrita des centaines de personnes pendant quelque 1 500 ans ; les plus frappants sont les trous de six piliers de châtaignier d’un mètre de diamètre, et une structure de bois de quinze mètres a été reconstruite. Les sites Jōmon de Hokkaido et du nord du Tōhoku sont inscrits au patrimoine mondial depuis 2021.' },
+    at:{ zh:'三內丸山遺跡，青森市', en:'Sannai-Maruyama Site, Aomori', fr:'Site de Sannai-Maruyama, Aomori' } },
+],
+
+asuka: [
+  { theme:'state', icon:'⛰️', q:'大仙陵古墳',
+    title:{ zh:'比金字塔還大的墳墓', en:'A tomb bigger than the pyramids', fr:'Un tombeau plus vaste que les pyramides' },
+    text:{ zh:'大阪堺市的大仙陵古墳全長約 486 公尺，以面積計算是世界最大的墳墓之一。由宮內廳管理，不能進入，從地面看只像一片森林，堺市役所的展望台可以看到它的輪廓。',
+      en:'The Daisen Kofun in Sakai, Osaka, is about 486 metres long, one of the largest tombs in the world by area. Managed by the Imperial Household Agency and closed to visitors, it looks like a forest from the ground; its outline can be glimpsed from the Sakai City Hall observatory.',
+      fr:'Le kofun de Daisen, à Sakai (Osaka), mesure environ 486 mètres de long, l’un des plus grands tombeaux du monde par sa superficie. Géré par l’Agence impériale et fermé au public, il ressemble à une forêt vu du sol ; on en devine la forme depuis l’observatoire de l’hôtel de ville de Sakai.' },
+    at:{ zh:'大仙陵古墳與堺市役所展望大廳，大阪府堺市', en:'Daisen Kofun and Sakai City Hall observatory, Sakai, Osaka', fr:'Kofun de Daisen et observatoire de l’hôtel de ville, Sakai (Osaka)' } },
+],
+
+nara: [
+  { theme:'faith', icon:'🦌', q:'東大寺',
+    title:{ zh:'奈良的鹿是神的使者', en:'Nara’s deer are messengers of the gods', fr:'Les cerfs de Nara, messagers des dieux' },
+    text:{ zh:'傳說春日大社的神明騎著白鹿從鹿島而來，因此奈良的鹿被視為神使，現在約有一千多頭在奈良公園自由活動，是國家天然紀念物。東大寺大佛殿是世界最大級的木造建築之一，殿內柱子下方的洞據說鑽過去能消災。',
+      en:'Legend says the god of Kasuga Taisha arrived riding a white deer, so Nara’s deer are seen as divine messengers; more than a thousand roam Nara Park as a protected natural monument. Tōdai-ji’s Great Buddha Hall is among the largest wooden buildings in the world, and squeezing through the hole in one of its pillars is said to bring good fortune.',
+      fr:'La légende dit que le dieu du Kasuga Taisha arriva monté sur un cerf blanc ; les cerfs de Nara sont donc des messagers divins, et plus d’un millier circulent librement dans le parc, classés monument naturel. Le pavillon du Grand Bouddha du Tōdai-ji est l’un des plus grands bâtiments en bois du monde, et passer par le trou d’un de ses piliers porterait chance.' },
+    at:{ zh:'東大寺與奈良公園，奈良市', en:'Tōdai-ji and Nara Park, Nara', fr:'Tōdai-ji et parc de Nara, Nara' } },
+],
+
+heian: [
+  { theme:'culture', icon:'🪙', q:'平等院鳳凰堂',
+    title:{ zh:'十日圓硬幣上的鳳凰堂', en:'The Phoenix Hall on the ten-yen coin', fr:'Le pavillon du Phénix sur la pièce de dix yens' },
+    text:{ zh:'宇治平等院原是藤原道長的別墅，兒子賴通改建為寺院，鳳凰堂象徵極樂淨土。它出現在十日圓硬幣上，屋頂的鳳凰則印在一萬日圓紙鈔的背面。',
+      en:'Byōdō-in at Uji was Fujiwara no Michinaga’s villa, turned into a temple by his son Yorimichi; the Phoenix Hall evokes the Pure Land paradise. It appears on the ten-yen coin, and the phoenix from its roof is on the back of the ten-thousand-yen note.',
+      fr:'Le Byōdō-in d’Uji était la villa de Fujiwara no Michinaga, transformée en temple par son fils Yorimichi ; le pavillon du Phénix évoque le paradis de la Terre pure. Il figure sur la pièce de dix yens, et le phénix de son toit au dos du billet de dix mille yens.' },
+    at:{ zh:'平等院，京都府宇治市', en:'Byōdō-in, Uji, Kyoto', fr:'Byōdō-in, Uji (Kyoto)' } },
+],
+
+kamakura: [
+  { theme:'faith', icon:'🪷', q:'鎌倉大仏 高徳院',
+    title:{ zh:'鎌倉大佛原本有屋頂', en:'Kamakura’s Great Buddha once had a roof', fr:'Le Grand Bouddha de Kamakura avait un toit' },
+    text:{ zh:'高德院的阿彌陀佛銅像高約十一公尺，原本放在大殿裡，十四、十五世紀大殿被颱風與海嘯摧毀後就一直露天至今。付費可以進入佛像內部參觀。',
+      en:'Kōtoku-in’s bronze Amida, about eleven metres high, once sat inside a hall; storms and a tsunami destroyed the hall in the fourteenth and fifteenth centuries, and it has stood in the open ever since. For a small fee you can step inside the statue.',
+      fr:'L’Amida de bronze du Kōtoku-in, haut d’environ onze mètres, était abrité dans un pavillon que tempêtes et tsunami détruisirent aux XIVᵉ et XVᵉ siècles ; il est depuis à ciel ouvert. Moyennant une petite somme, on peut entrer à l’intérieur.' },
+    at:{ zh:'高德院（鎌倉大佛），神奈川縣鎌倉市', en:'Kōtoku-in (Great Buddha), Kamakura', fr:'Kōtoku-in (Grand Bouddha), Kamakura' } },
+],
+
+muromachi: [
+  { theme:'culture', icon:'🪨', q:'龍安寺',
+    title:{ zh:'龍安寺石庭：十五顆石頭永遠看不全', en:'Ryōan-ji: you never see all fifteen stones', fr:'Ryōan-ji, jamais les quinze pierres à la fois' },
+    text:{ zh:'只有白砂與十五顆石頭的枯山水，據說無論從哪個角度看，都至少有一顆石頭被擋住。作者與意涵至今不明，留給觀者自行解讀。',
+      en:'A dry garden of white gravel and fifteen stones, arranged so that from any viewpoint at least one is said to be hidden. Its creator and meaning remain unknown, left to each viewer.',
+      fr:'Un jardin sec de gravier blanc et de quinze pierres, disposées de sorte qu’on ne puisse, dit-on, jamais les voir toutes. Son auteur et son sens restent inconnus, laissés à chaque visiteur.' },
+    at:{ zh:'龍安寺，京都市右京區', en:'Ryōan-ji, Ukyō-ku, Kyoto', fr:'Ryōan-ji, Ukyō-ku (Kyoto)' } },
+],
+
+azuchi: [
+  { theme:'state', icon:'🏯', q:'姫路城',
+    title:{ zh:'姬路城：躲過戰火的白鷺', en:'Himeji Castle, the white heron that escaped the flames', fr:'Himeji, le héron blanc épargné par les flammes' },
+    text:{ zh:'今天的天守由池田輝政在關原之戰後完成，白色的外牆像展翅的白鷺。它躲過了明治的拆城令與二戰空襲（一顆燒夷彈落在天守頂層卻沒有爆炸），是日本現存天守的代表。',
+      en:'The present keep was completed by Ikeda Terumasa after Sekigahara, its white walls like a heron in flight. It survived Meiji demolition orders and wartime bombing (an incendiary bomb landed on the top floor and failed to explode), and is the finest original castle keep in Japan.',
+      fr:'Le donjon actuel est achevé par Ikeda Terumasa après Sekigahara, ses murs blancs évoquant un héron en vol. Il échappe aux démolitions de Meiji et aux bombardements (une bombe incendiaire tomba sur l’étage supérieur sans exploser) et reste le plus beau donjon d’origine du Japon.' },
+    at:{ zh:'姬路城，兵庫縣姬路市', en:'Himeji Castle, Hyōgo', fr:'Château de Himeji, Hyōgo' } },
+],
+
+edo: [
+  { theme:'culture', icon:'🌊', q:'すみだ北斎美術館',
+    title:{ zh:'〈神奈川沖浪裏〉影響了德布西', en:'The Great Wave that inspired Debussy', fr:'La Grande Vague qui inspira Debussy' },
+    text:{ zh:'葛飾北齋七十多歲時創作《富嶽三十六景》，其中的大浪隨著浮世繪流傳到歐洲，影響了莫內、梵谷與作曲家德布西的《海》。墨田區的北齋美術館介紹他一生搬家九十多次的故事。',
+      en:'Hokusai made his Thirty-Six Views of Mount Fuji in his seventies; the Great Wave reached Europe with ukiyo-e and influenced Monet, Van Gogh and Debussy’s La Mer. The Sumida Hokusai Museum tells the story of a man who moved house more than ninety times.',
+      fr:'Hokusai réalise ses Trente-six vues du mont Fuji passé soixante-dix ans ; la Grande Vague arrive en Europe avec l’ukiyo-e et influence Monet, Van Gogh et La Mer de Debussy. Le musée Hokusai de Sumida raconte la vie de cet artiste qui déménagea plus de quatre-vingt-dix fois.' },
+    at:{ zh:'墨田北齋美術館，東京都墨田區', en:'Sumida Hokusai Museum, Tokyo', fr:'Musée Hokusai de Sumida, Tokyo' } },
+  { theme:'world', icon:'🏝️', q:'出島',
+    title:{ zh:'出島：鎖國時代的西方窗口', en:'Dejima, the window on the West', fr:'Dejima, la fenêtre sur l’Occident' },
+    text:{ zh:'長崎港內的扇形人工島，鎖國期間荷蘭商館設在這裡，荷蘭人不得隨意離島。西方的醫學、天文與地理知識由此傳入。現在島已與陸地相連，商館建築陸續復原。',
+      en:'A fan-shaped artificial island in Nagasaki harbour where the Dutch trading post was confined during seclusion. Western medicine, astronomy and geography entered Japan through it. Now joined to the land, its buildings are being restored.',
+      fr:'Île artificielle en éventail dans le port de Nagasaki, où le comptoir hollandais est confiné pendant la fermeture du pays. Médecine, astronomie et géographie occidentales entrent par là. Rattachée aujourd’hui à la terre, ses bâtiments sont restaurés.' },
+    at:{ zh:'出島，長崎市', en:'Dejima, Nagasaki', fr:'Dejima, Nagasaki' } },
+],
+
+meiji: [
+  { theme:'society', icon:'🧵', q:'富岡製糸場',
+    title:{ zh:'富岡製絲場：女工撐起的現代化', en:'Tomioka Silk Mill, modernisation on women’s shoulders', fr:'La filature de Tomioka, une modernisation portée par les femmes' },
+    text:{ zh:'1872 年由法國技師協助建立的官營工廠，招募各地士族之女當女工，學成後回鄉傳授技術。生絲是明治日本最重要的出口品，紅磚建築在 2014 年列入世界遺產。',
+      en:'A state mill built in 1872 with French engineers, recruiting samurai daughters who went home to teach what they learned. Raw silk was Meiji Japan’s chief export, and the brick buildings became a World Heritage site in 2014.',
+      fr:'Usine d’État fondée en 1872 avec des ingénieurs français, elle recrute des filles de samouraïs qui transmettent ensuite leur savoir dans leur région. La soie grège est la principale exportation du Japon Meiji, et les bâtiments de brique sont inscrits au patrimoine mondial en 2014.' },
+    at:{ zh:'富岡製絲場，群馬縣富岡市', en:'Tomioka Silk Mill, Gunma', fr:'Filature de Tomioka, Gunma' } },
+],
+
+showawar: [
+  { theme:'world', icon:'🕊️', q:'広島平和記念資料館',
+    title:{ zh:'原爆圓頂與千羽鶴', en:'The Atomic Bomb Dome and the thousand cranes', fr:'Le dôme de Genbaku et les mille grues' },
+    text:{ zh:'原爆圓頂原是廣島縣產業獎勵館，因位在爆心附近、爆風從正上方衝擊而保留了骨架。被輻射影響罹患白血病的少女佐佐木禎子摺紙鶴祈求康復，和平公園的「原爆之子像」就是紀念她，每年各地寄來大量千羽鶴。',
+      en:'The Atomic Bomb Dome was the Hiroshima Prefectural Industrial Promotion Hall; near the hypocentre, the blast struck from almost directly above and left its frame standing. Sasaki Sadako, a girl who developed leukaemia from radiation, folded paper cranes hoping to recover; the Children’s Peace Monument honours her, and thousands of cranes arrive every year.',
+      fr:'Le dôme de Genbaku était le palais de la promotion industrielle de la préfecture ; proche de l’hypocentre, frappé presque à la verticale, il a gardé sa structure. Sasaki Sadako, atteinte de leucémie, plia des grues en papier dans l’espoir de guérir ; le monument des enfants pour la paix lui rend hommage, et des milliers de grues y arrivent chaque année.' },
+    at:{ zh:'廣島和平紀念公園與資料館', en:'Hiroshima Peace Memorial Park and Museum', fr:'Parc et musée du Mémorial de la paix, Hiroshima' } },
+],
+
+postwar: [
+  { theme:'society', icon:'🗼', q:'東京タワー',
+    title:{ zh:'東京鐵塔用了坦克的鋼鐵', en:'Tokyo Tower was built with tank steel', fr:'La tour de Tokyo, faite d’acier de chars' },
+    text:{ zh:'1958 年完工的東京鐵塔高 333 公尺，當時比艾菲爾鐵塔還高。據說上部的鋼材有一部分來自韓戰後報廢的美軍坦克，象徵戰後復興。',
+      en:'Completed in 1958 at 333 metres, Tokyo Tower was then taller than the Eiffel Tower. Some of the steel in its upper section is said to come from US tanks scrapped after the Korean War, a symbol of post-war recovery.',
+      fr:'Achevée en 1958 avec ses 333 mètres, la tour de Tokyo dépasse alors la tour Eiffel. Une partie de l’acier de sa partie haute proviendrait de chars américains réformés après la guerre de Corée : un symbole de la reconstruction.' },
+    at:{ zh:'東京鐵塔，東京都港區', en:'Tokyo Tower, Minato, Tokyo', fr:'Tour de Tokyo, Minato (Tokyo)' } },
+],
+
+heisei: [
+  { theme:'society', icon:'🌊', q:'震災遺構 仙台市立荒浜小学校',
+    title:{ zh:'災害遺構：把海嘯的記憶留下來', en:'Disaster remains that keep the tsunami’s memory', fr:'Des vestiges pour garder la mémoire du tsunami' },
+    text:{ zh:'東日本大地震後，東北沿岸保留了一些被海嘯沖毀的學校與建築作為「震災遺構」。仙台的荒濱小學當天有三百多人在屋頂避難獲救，現在開放參觀，教室裡保存著海嘯的痕跡。',
+      en:'After the 2011 disaster, several schools and buildings wrecked by the tsunami were kept along the Tōhoku coast as memorials. At Arahama Elementary in Sendai over three hundred people survived on the roof; it is now open to visitors, its classrooms still marked by the wave.',
+      fr:'Après 2011, des écoles et bâtiments dévastés par le tsunami ont été conservés sur la côte du Tōhoku. À l’école primaire d’Arahama, à Sendai, plus de trois cents personnes ont survécu sur le toit ; elle se visite aujourd’hui, ses salles portant encore les traces de la vague.' },
+    at:{ zh:'震災遺構仙台市立荒濱小學，宮城縣仙台市', en:'Former Arahama Elementary School, Sendai, Miyagi', fr:'Ancienne école primaire d’Arahama, Sendai (Miyagi)' } },
+],
+
+},
+
 };

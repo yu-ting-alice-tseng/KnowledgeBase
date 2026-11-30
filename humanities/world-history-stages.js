@@ -1026,4 +1026,106 @@ revolution: {
 
 },
 
+japan: {
+
+meiji: {
+  title:{ zh:'從黑船到憲法：明治維新的六個階段', en:'From the Black Ships to the Constitution: the Meiji Restoration in six stages', fr:'Des navires noirs à la Constitution : la restauration Meiji en six étapes' },
+  list:[
+  { a:'1853-07', b:'1860-03',
+    name:{ zh:'黑船與開國', en:'Black Ships and the opening', fr:'Les navires noirs et l’ouverture' },
+    power:{ zh:'江戶幕府的老中阿部正弘與大老井伊直弼', en:'The shogunate under senior councillor Abe Masahiro, then Great Elder Ii Naosuke', fr:'Le shogunat, sous le conseiller Abe Masahiro puis le grand ancien Ii Naosuke' },
+    summary:{ zh:'培里率艦隊來到浦賀，要求開國。幕府打破慣例徵詢各大名的意見，反而削弱了自己的權威。1854 年簽訂《神奈川條約》，1858 年井伊直弼在未得到天皇敕許下簽訂《日美修好通商條約》，承認領事裁判權、放棄關稅自主。他以「安政大獄」鎮壓反對者，1860 年在江戶城櫻田門外被水戶浪士刺殺。',
+      en:'Perry’s squadron arrived at Uraga demanding that Japan open its ports. Breaking precedent, the shogunate consulted the daimyō, which only weakened its authority. The Treaty of Kanagawa followed in 1854, and in 1858 Ii Naosuke signed the US–Japan Treaty of Amity and Commerce without imperial sanction, conceding extraterritoriality and tariff control. He crushed opponents in the Ansei Purge and was assassinated by Mito rōnin outside the Sakurada Gate of Edo Castle in 1860.',
+      fr:'L’escadre de Perry arrive à Uraga pour exiger l’ouverture des ports. Rompant avec l’usage, le shogunat consulte les daimyō, ce qui affaiblit son autorité. Le traité de Kanagawa suit en 1854, et en 1858 Ii Naosuke signe le traité d’amitié et de commerce sans l’accord impérial, concédant l’extraterritorialité et le contrôle des droits de douane. Il écrase ses opposants lors de la purge d’Ansei et est assassiné par des rōnin de Mito devant la porte Sakurada du château d’Edo en 1860.' },
+    ev:[
+      ['1853-07-08', ['培里艦隊抵達浦賀','Perry’s squadron arrives at Uraga','L’escadre de Perry arrive à Uraga']],
+      ['1854-03-31', ['《神奈川條約》（日美和親條約）','The Treaty of Kanagawa','Le traité de Kanagawa']],
+      ['1858-07-29', ['《日美修好通商條約》','The Treaty of Amity and Commerce','Le traité d’amitié et de commerce']],
+      ['1859-10-27', ['吉田松陰在安政大獄中被處死','Yoshida Shōin is executed in the Ansei Purge','Yoshida Shōin exécuté lors de la purge d’Ansei']],
+      ['1860-03-24', ['櫻田門外之變，井伊直弼遇刺','Ii Naosuke is assassinated at the Sakurada Gate','Ii Naosuke est assassiné à la porte Sakurada']],
+    ],
+    turn:{ zh:'幕府最高掌權者在將軍居城門口被殺，幕府的權威從此一落千丈。', en:'The shogunate’s chief minister had been killed at the gate of the shogun’s castle, and its authority never recovered.', fr:'Le premier ministre du shogunat a été tué à la porte du château du shogun, et son autorité ne s’en remettra pas.' } },
+
+  { a:'1860-03', b:'1866-03',
+    name:{ zh:'尊王攘夷', en:'Revere the emperor, expel the barbarians', fr:'Révérer l’empereur, chasser les barbares' },
+    power:{ zh:'幕府與朝廷聯手的「公武合體」；長州與各地志士主張攘夷', en:'Shogunate and court in a “union of court and camp”, with Chōshū and activists demanding expulsion', fr:'Shogunat et cour unis ; Chōshū et les activistes réclament l’expulsion des étrangers' },
+    summary:{ zh:'京都成為志士暗殺與政治鬥爭的舞台，新選組負責鎮壓。薩摩藩士殺傷英國人引發薩英戰爭，長州砲擊外國船隻招致四國艦隊報復，兩藩親身體會到攘夷的不可能，轉而學習西方。長州在禁門之變中被逐出京都，遭幕府征討；坂本龍馬居中斡旋，讓薩摩與長州在 1866 年結成密約。',
+      en:'Kyoto became a stage for assassinations and intrigue, policed by the Shinsengumi. Satsuma men killed an Englishman, leading to the bombardment of Kagoshima, and Chōshū’s guns fired on foreign ships, bringing retaliation by four Western fleets; both domains learned that expelling the foreigners was impossible and turned to learning from the West. Chōshū was driven from Kyoto after the Hamaguri Gate incident and attacked by the shogunate, until Sakamoto Ryōma brokered a secret Satsuma–Chōshū alliance in 1866.',
+      fr:'Kyoto devient le théâtre d’assassinats et d’intrigues, surveillé par le Shinsengumi. Des hommes de Satsuma tuent un Anglais, d’où le bombardement de Kagoshima, et les canons de Chōshū tirent sur des navires étrangers, provoquant les représailles de quatre flottes ; les deux fiefs comprennent que l’expulsion est impossible et se mettent à l’école de l’Occident. Chōshū est chassé de Kyoto après l’incident de la porte Hamaguri et attaqué par le shogunat, jusqu’à ce que Sakamoto Ryōma négocie l’alliance secrète Satsuma–Chōshū en 1866.' },
+    ev:[
+      ['1862-09-14', ['生麥事件','The Namamugi Incident','L’incident de Namamugi']],
+      ['1863-08-15', ['薩英戰爭','The bombardment of Kagoshima','Le bombardement de Kagoshima']],
+      ['1864-07-08', ['池田屋事件','The Ikedaya Incident','L’incident de l’Ikedaya']],
+      ['1864-08-20', ['禁門之變','The Hamaguri Gate Rebellion','La rébellion de la porte Hamaguri']],
+      ['1864-09-05', ['四國艦隊砲擊下關','Four Western fleets bombard Shimonoseki','Quatre flottes occidentales bombardent Shimonoseki']],
+      ['1866-03-07', ['薩長同盟','The Satsuma–Chōshū Alliance','L’alliance Satsuma–Chōshū']],
+    ],
+    turn:{ zh:'目標從「攘夷」轉為「倒幕」：最強的兩個西南雄藩站到了同一陣線。', en:'The goal shifted from expelling foreigners to toppling the shogunate, with the two strongest south-western domains now on the same side.', fr:'L’objectif passe de l’expulsion des étrangers au renversement du shogunat, les deux plus puissants fiefs du sud-ouest étant désormais alliés.' } },
+
+  { a:'1866-03', b:'1868-01',
+    name:{ zh:'大政奉還', en:'The return of power', fr:'La restitution du pouvoir' },
+    power:{ zh:'第十五代將軍德川慶喜；薩長與岩倉具視等公卿', en:'Shogun Tokugawa Yoshinobu, facing Satsuma, Chōshū and court nobles such as Iwakura Tomomi', fr:'Le shogun Tokugawa Yoshinobu, face à Satsuma, Chōshū et des nobles comme Iwakura Tomomi' },
+    summary:{ zh:'第二次征長戰爭中幕府軍大敗，將軍家茂病逝，德川慶喜繼任後在法國協助下推動軍事改革。為了避免被武力推翻，慶喜接受土佐藩的建議，在 1867 年將政權奉還天皇，希望在新體制中保留影響力。但薩長與岩倉具視發動政變，宣布「王政復古」，要求慶喜辭官納地。',
+      en:'The shogunate lost the second campaign against Chōshū and shogun Iemochi died; his successor Yoshinobu reformed the army with French help. To avoid being overthrown by force, he accepted Tosa’s proposal and returned power to the emperor in 1867, hoping to keep his influence in a new order. But Satsuma, Chōshū and Iwakura staged a coup proclaiming the “restoration of imperial rule” and demanded that he give up his titles and lands.',
+      fr:'Le shogunat perd la seconde campagne contre Chōshū et le shogun Iemochi meurt ; son successeur Yoshinobu réforme l’armée avec l’aide française. Pour éviter d’être renversé, il accepte la proposition de Tosa et restitue le pouvoir à l’empereur en 1867, espérant garder son influence dans le nouvel ordre. Mais Satsuma, Chōshū et Iwakura organisent un coup d’État proclamant la « restauration du pouvoir impérial » et exigent qu’il renonce à ses titres et à ses terres.' },
+    ev:[
+      ['1866-08-29', ['將軍德川家茂病逝','Shogun Iemochi dies','Mort du shogun Iemochi']],
+      ['1867-02-13', ['明治天皇即位','Emperor Meiji accedes','Avènement de l’empereur Meiji']],
+      ['1867-11-09', ['大政奉還','Yoshinobu returns power to the emperor','Yoshinobu restitue le pouvoir']],
+      ['1867-12-10', ['坂本龍馬在京都近江屋遇刺','Sakamoto Ryōma is assassinated in Kyoto','Assassinat de Sakamoto Ryōma à Kyoto']],
+      ['1868-01-03', ['王政復古大號令','The restoration of imperial rule is proclaimed','Proclamation de la restauration impériale']],
+    ],
+    turn:{ zh:'德川家拒絕放棄領地，最後只能用戰爭解決。', en:'The Tokugawa refused to give up their lands; only war could settle it.', fr:'Les Tokugawa refusent de céder leurs terres ; seule la guerre peut trancher.' } },
+
+  { a:'1868-01', b:'1869-06',
+    name:{ zh:'戊辰戰爭', en:'The Boshin War', fr:'La guerre de Boshin' },
+    power:{ zh:'新政府軍（薩長）對舊幕府軍與奧羽越列藩同盟', en:'The new government’s army of Satsuma and Chōshū against the former shogunate and the northern alliance', fr:'L’armée du nouveau gouvernement (Satsuma, Chōshū) contre l’ancien shogunat et l’alliance du Nord' },
+    summary:{ zh:'鳥羽伏見之戰中，新政府軍舉起「錦之御旗」，舊幕府軍成了朝敵而潰敗。西鄉隆盛與勝海舟談判，江戶無血開城，百萬人口的城市免於戰火。東北各藩組成同盟抵抗，會津若松城陷落時少年白虎隊集體自盡。最後榎本武揚在函館五稜郭投降，戰爭結束。',
+      en:'At Toba-Fushimi the new government raised the imperial brocade banner, making the shogunate’s army enemies of the court, and it collapsed. Saigō Takamori and Katsu Kaishū negotiated the bloodless surrender of Edo, sparing a city of a million. Northern domains formed an alliance and resisted; as Aizu-Wakamatsu fell, the teenage Byakkotai killed themselves. The war ended with Enomoto Takeaki’s surrender at the Goryōkaku fortress in Hakodate.',
+      fr:'À Toba-Fushimi, le nouveau gouvernement lève la bannière impériale de brocart, faisant de l’armée shogunale l’ennemie de la cour, et celle-ci s’effondre. Saigō Takamori et Katsu Kaishū négocient la reddition pacifique d’Edo, épargnant une ville d’un million d’habitants. Les fiefs du Nord résistent ; à la chute d’Aizu-Wakamatsu, les adolescents du Byakkotai se donnent la mort. La guerre s’achève par la reddition d’Enomoto Takeaki au fort Goryōkaku de Hakodate.' },
+    ev:[
+      ['1868-01-27', ['鳥羽伏見之戰','Battle of Toba-Fushimi','Bataille de Toba-Fushimi']],
+      ['1868-04-06', ['五箇條御誓文','The Charter Oath','Le serment en cinq articles']],
+      ['1868-05-03', ['江戶無血開城','Edo surrenders without bloodshed','Reddition pacifique d’Edo']],
+      ['1868-09-03', ['江戶改稱東京','Edo is renamed Tokyo','Edo devient Tokyo']],
+      ['1868-11-06', ['會津若松城陷落','Aizu-Wakamatsu falls','Chute d’Aizu-Wakamatsu']],
+      ['1869-06-27', ['五稜郭投降，戊辰戰爭結束','Goryōkaku surrenders: the Boshin War ends','Reddition du Goryōkaku : fin de la guerre de Boshin']],
+    ],
+    turn:{ zh:'新政府在軍事上統一了全國，但各藩仍然存在，真正的改革才剛開始。', en:'The new government had united the country by arms, but the domains still existed; real reform was only beginning.', fr:'Le nouveau gouvernement a unifié le pays par les armes, mais les fiefs subsistent ; la vraie réforme ne fait que commencer.' } },
+
+  { a:'1869-06', b:'1877-09',
+    name:{ zh:'廢藩置縣與文明開化', en:'Abolishing the domains, civilisation and enlightenment', fr:'Abolition des fiefs et « civilisation et lumières »' },
+    power:{ zh:'大久保利通、木戶孝允、岩倉具視與西鄉隆盛等維新官僚', en:'Restoration leaders Ōkubo Toshimichi, Kido Takayoshi, Iwakura Tomomi and Saigō Takamori', fr:'Les dirigeants de la Restauration : Ōkubo Toshimichi, Kido Takayoshi, Iwakura Tomomi et Saigō Takamori' },
+    summary:{ zh:'各藩先「版籍奉還」，1871 年再一舉廢藩置縣，兩百多個藩變成府縣。政府頒布學制、徵兵令與地租改正，廢除武士的佩刀與俸祿。岩倉使節團花了近兩年考察歐美。留守政府的西鄉主張征韓被否決後下野，1877 年在鹿兒島發動西南戰爭，被新式徵兵軍隊擊敗。',
+      en:'The domains first surrendered their registers, and in 1871 were abolished at a stroke and replaced by prefectures. The government introduced schooling, conscription and a land-tax reform, and abolished samurai swords and stipends. The Iwakura Mission spent nearly two years studying the West. Saigō, defeated over his plan to confront Korea, resigned and in 1877 led the Satsuma Rebellion in Kagoshima, crushed by the new conscript army.',
+      fr:'Les fiefs remettent d’abord leurs registres, puis sont abolis d’un coup en 1871 au profit des préfectures. Le gouvernement instaure l’école, la conscription et la réforme de l’impôt foncier, et supprime sabres et pensions des samouraïs. La mission Iwakura étudie l’Occident pendant près de deux ans. Saigō, battu sur la question coréenne, démissionne et mène en 1877 la rébellion de Satsuma à Kagoshima, écrasée par la nouvelle armée de conscrits.' },
+    ev:[
+      ['1869-07-25', ['版籍奉還','The domains return their registers','Les fiefs remettent leurs registres']],
+      ['1871-08-29', ['廢藩置縣','Domains are replaced by prefectures','Les fiefs deviennent des préfectures']],
+      ['1871-12-23', ['岩倉使節團從橫濱出發','The Iwakura Mission sails from Yokohama','La mission Iwakura part de Yokohama']],
+      ['1873-01-10', ['徵兵令','The conscription ordinance','L’ordonnance de conscription']],
+      ['1876-03-28', ['廢刀令','The sword ban','L’interdiction du port du sabre']],
+      ['1877-09-24', ['西鄉隆盛在城山自盡，西南戰爭結束','Saigō dies at Shiroyama: the Satsuma Rebellion ends','Mort de Saigō à Shiroyama : fin de la rébellion']],
+    ],
+    turn:{ zh:'武力反抗走到盡頭，反對政府的力量轉向言論與自由民權運動。', en:'Armed resistance was over, and opposition turned to words and the Freedom and People’s Rights Movement.', fr:'La résistance armée est finie, et l’opposition se tourne vers la parole et le mouvement pour la liberté et les droits du peuple.' } },
+
+  { a:'1877-09', b:'1890-11',
+    name:{ zh:'自由民權與立憲', en:'People’s rights and the Constitution', fr:'Droits du peuple et Constitution' },
+    power:{ zh:'伊藤博文主導的政府；板垣退助、大隈重信領導的民權派', en:'The government led by Itō Hirobumi, against people’s rights leaders Itagaki Taisuke and Ōkuma Shigenobu', fr:'Le gouvernement d’Itō Hirobumi, face aux chefs des droits du peuple Itagaki Taisuke et Ōkuma Shigenobu' },
+    summary:{ zh:'板垣退助等人要求開設民選議會，民權運動遍及全國。1881 年政府承諾十年後開設國會，伊藤博文赴歐洲學習普魯士式憲法。1885 年建立內閣制度，1889 年頒布由天皇賜予的《大日本帝國憲法》，隔年舉行第一次眾議院選舉並召開帝國議會，但只有繳納一定稅額的男性才有投票權。',
+      en:'Itagaki Taisuke and others demanded an elected assembly, and the people’s rights movement spread nationwide. In 1881 the government promised a parliament within ten years, and Itō Hirobumi went to Europe to study Prussian-style constitutions. A cabinet system was created in 1885, the Constitution “granted” by the emperor in 1889, and the next year the first lower-house election was held and the Imperial Diet convened, though only men paying a set amount of tax could vote.',
+      fr:'Itagaki Taisuke et d’autres réclament une assemblée élue, et le mouvement pour les droits du peuple gagne tout le pays. En 1881, le gouvernement promet un parlement sous dix ans, et Itō Hirobumi part étudier les constitutions de type prussien. Le cabinet est créé en 1885, la Constitution « octroyée » par l’empereur en 1889, et l’année suivante ont lieu les premières élections et la réunion de la Diète, mais seuls les hommes payant un certain impôt votent.' },
+    ev:[
+      ['1878-05-14', ['大久保利通遇刺','Ōkubo Toshimichi is assassinated','Assassinat d’Ōkubo Toshimichi']],
+      ['1881-10-12', ['國會開設敕諭','The imperial promise of a parliament','Promesse impériale d’un parlement']],
+      ['1885-12-22', ['內閣制度建立，伊藤博文任首相','The cabinet system is created with Itō as prime minister','Création du cabinet, Itō Premier ministre']],
+      ['1889-02-11', ['《大日本帝國憲法》頒布','The Meiji Constitution is promulgated','Promulgation de la Constitution Meiji']],
+      ['1890-11-29', ['第一屆帝國議會召開','The first Imperial Diet convenes','Ouverture de la première Diète impériale']],
+    ],
+    turn:{ zh:'日本成為亞洲第一個立憲國家，但主權在天皇、軍隊直屬天皇的設計，也為日後軍部擺脫控制埋下伏筆。', en:'Japan became Asia’s first constitutional state, but sovereignty lay with the emperor and the army answered directly to him, a design that later let the military escape civilian control.', fr:'Le Japon devient le premier État constitutionnel d’Asie, mais la souveraineté appartient à l’empereur et l’armée relève directement de lui, ce qui permettra plus tard aux militaires d’échapper au contrôle civil.' } },
+  ]
+},
+
+},
+
 };
