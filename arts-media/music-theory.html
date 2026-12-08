@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>樂理入門 | 音名、節奏、音階與和弦</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=Noto+Serif+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Nunito', 'Noto Serif TC', 'sans-serif'] } } } }
+</script>
+<style>
+  .dg .key-w { fill:#f1f5f9; stroke:#334155; stroke-width:1.5; }
+  .dg .key-b { fill:#0f172a; stroke:#334155; stroke-width:1.5; }
+  .dg .key-hi { fill:#c4b5fd; }
+  .dg .line  { stroke:#cbd5e1; stroke-width:1.6; }
+  .dg .head  { fill:#e2e8f0; stroke:#e2e8f0; stroke-width:1.6; }
+  .dg .hollow{ fill:#0b0a10; stroke:#e2e8f0; stroke-width:2.4; }
+  .dg .stem  { stroke:#e2e8f0; stroke-width:2; }
+  .dg .beam  { fill:#e2e8f0; }
+  .dg .clef  { fill:#c4b5fd; font-family:'Segoe UI Symbol','Noto Music','Bravura','Apple Symbols',serif; }
+  .dg .dark  { fill:#0f172a; font-size:13px; font-weight:800; }
+  .dg .mono  { fill:#f1f5f9; font-size:15px; font-weight:900; }
+</style>
+</head>
+<body>
+<script src="../assets/course-kit.js"></script>
+<script>
+/* ═══════════════════════════ Diagrams ═══════════════════════════
+   Everything is drawn from the numbers: key positions from the
+   twelve-semitone octave, staff positions from diatonic steps, the
+   circle from fifths. Nothing is a picture of a score. */
+
+const AC = '#a78bfa';
+
+/* Two octaves of keyboard, C4–B5, with letter names, solfège and the two natural half steps. */
+function diaKeys() {
+  const L = {
+    title:{zh:'鍵盤：十二個半音為一個八度', en:'The keyboard: twelve semitones make an octave', fr:'Le clavier : douze demi-tons forment une octave'},
+    mid:{zh:'中央 C（C4）', en:'Middle C (C4)', fr:'Do central (do3 / C4)'},
+    half:{zh:'E–F、B–C 之間沒有黑鍵：天然的半音', en:'No black key between E–F and B–C: natural half steps', fr:'Pas de touche noire entre mi–fa et si–do : demi-tons naturels'},
+    oct:{zh:'一個八度', en:'One octave', fr:'Une octave'},
+  };
+  const letters = ['C','D','E','F','G','A','B'];
+  const sol = {zh:['do','re','mi','fa','sol','la','si'], en:['do','re','mi','fa','sol','la','ti'], fr:['do','ré','mi','fa','sol','la','si']};
+  const num = ['1','2','3','4','5','6','7'];
+  const blackAfter = { 0:'C♯ D♭', 1:'D♯ E♭', 3:'F♯ G♭', 4:'G♯ A♭', 5:'A♯ B♭' };
+  const x0 = 40, W = 58, top = 60, H = 190, BW = 34, BH = 118;
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  for (let i = 0; i < 14; i++) {
+    const n = i % 7, x = x0 + i * W;
+    s += `<rect x="${x}" y="${top}" width="${W}" height="${H}" rx="4" class="key-w ${i === 0 ? 'key-hi' : ''}"/>`;
+    s += `<text x="${x + W / 2}" y="${top + H - 48}" text-anchor="middle" class="dark">${letters[n]}${i < 7 ? 4 : 5}</text>`;
+    s += `<text x="${x + W / 2}" y="${top + H - 30}" text-anchor="middle" style="fill:#475569;font-size:12px;font-weight:700">${(sol[LANG] || sol.en)[n]}</text>`;
+    s += `<text x="${x + W / 2}" y="${top + H - 12}" text-anchor="middle" style="fill:#7c3aed;font-size:12px;font-weight:800">${num[n]}</text>`;
+  }
+  for (let i = 0; i < 14; i++) {
+    const n = i % 7;
+    if (blackAfter[n] === undefined) continue;
+    const x = x0 + (i + 1) * W - BW / 2;
+    s += `<rect x="${x}" y="${top}" width="${BW}" height="${BH}" rx="3" class="key-b"/>`;
+    const [a, b] = blackAfter[n].split(' ');
+    s += `<text x="${x + BW / 2}" y="${top + 82}" text-anchor="middle" style="fill:#e2e8f0;font-size:10px;font-weight:800">${a}</text>`;
+    s += `<text x="${x + BW / 2}" y="${top + 98}" text-anchor="middle" style="fill:#94a3b8;font-size:10px;font-weight:700">${b}</text>`;
+  }
+  // half-step markers at E–F and B–C
+  [3, 7, 10].forEach(i => {
+    const x = x0 + i * W;
+    s += `<path d="M${x - 14} ${top + H + 14} q14 12 28 0" fill="none" stroke="${AC}" stroke-width="2"/>`;
+  });
+  s += `<text x="${x0 + W / 2}" y="${top - 10}" text-anchor="middle" class="sub">▼ ${t(L.mid)}</text>`;
+  s += `<line x1="${x0}" y1="${top + H + 42}" x2="${x0 + 7 * W}" y2="${top + H + 42}" stroke="#64748b" stroke-width="1.5"/>`;
+  s += `<line x1="${x0}" y1="${top + H + 36}" x2="${x0}" y2="${top + H + 48}" stroke="#64748b" stroke-width="1.5"/><line x1="${x0 + 7 * W}" y1="${top + H + 36}" x2="${x0 + 7 * W}" y2="${top + H + 48}" stroke="#64748b" stroke-width="1.5"/>`;
+  s += `<text x="${x0 + 3.5 * W}" y="${top + H + 62}" text-anchor="middle" class="sub">${t(L.oct)} · 12</text>`;
+  s += `<text x="${x0 + 8 * W}" y="${top + H + 62}" class="sub" style="fill:${AC}">⌒ ${t(L.half)}</text>`;
+  return `<svg class="dg" viewBox="0 0 900 330" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* Grand staff: treble C4–C5 and bass C3–C4, each note placed by diatonic step. */
+function diaStaff() {
+  const L = {
+    title:{zh:'大譜表：高音譜號與低音譜號', en:'The grand staff: treble and bass clefs', fr:'La grande portée : clés de sol et de fa'},
+    tl:{zh:'高音譜號（G 譜號）：線 E G B D F，間 F A C E', en:'Treble (G) clef: lines E G B D F, spaces F A C E', fr:'Clé de sol : lignes mi sol si ré fa, interlignes fa la do mi'},
+    bl:{zh:'低音譜號（F 譜號）：線 G B D F A，間 A C E G', en:'Bass (F) clef: lines G B D F A, spaces A C E G', fr:'Clé de fa : lignes sol si ré fa la, interlignes la do mi sol'},
+    mc:{zh:'中央 C 在兩譜表之間，畫在一條加線上', en:'Middle C sits between the staves, on a ledger line', fr:'Le do central se place entre les portées, sur une ligne supplémentaire'},
+    g:{zh:'G 譜號的漩渦圈住 G4 那條線', en:'The G clef curls around the G4 line', fr:'La clé de sol s’enroule autour de la ligne du sol'},
+    f:{zh:'F 譜號的兩點夾住 F3 那條線', en:'The two dots of the F clef frame the F3 line', fr:'Les deux points de la clé de fa encadrent la ligne du fa'},
+  };
+  const letters = ['C','D','E','F','G','A','B'];
+  const step = 7;
+  const tBot = 132, bBot = 262;          // bottom line of each staff
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  const staff = (bot) => { for (let k = 0; k < 5; k++) s += `<line x1="40" y1="${bot - k * 14}" x2="540" y2="${bot - k * 14}" class="line"/>`; };
+  staff(tBot); staff(bBot);
+  s += `<line x1="40" y1="${tBot - 56}" x2="40" y2="${bBot}" class="line" stroke-width="3"/>`;
+  s += `<text x="46" y="${tBot + 14}" class="clef" font-size="86">𝄞</text>`;
+  s += `<text x="50" y="${bBot - 20}" class="clef" font-size="56">𝄢</text>`;
+  // treble: E4 is the bottom line (diatonic index of E4 = 2 + 4*7)
+  const di = (name, oct) => letters.indexOf(name) + oct * 7;
+  const note = (x, y, lab, ledger, labY) => {
+    if (ledger) s += `<line x1="${x - 17}" y1="${y}" x2="${x + 17}" y2="${y}" class="line"/>`;
+    s += `<ellipse cx="${x}" cy="${y}" rx="9.5" ry="6.8" transform="rotate(-20 ${x} ${y})" class="head"/>`;
+    s += `<text x="${x}" y="${labY}" text-anchor="middle" class="val">${lab}</text>`;
+  };
+  for (let k = 0; k <= 7; k++) {
+    const d = di('C', 4) + k, y = tBot - (d - di('E', 4)) * step, x = 150 + k * 50;
+    note(x, y, letters[d % 7] + Math.floor(d / 7), d === di('C', 4), tBot - 74);
+  }
+  for (let k = 0; k <= 7; k++) {
+    const d = di('C', 3) + k, y = bBot - (d - di('G', 2)) * step, x = 150 + k * 50;
+    note(x, y, letters[d % 7] + Math.floor(d / 7), d === di('C', 4), bBot + 26);
+  }
+  s += `<text x="575" y="${tBot - 40}" class="val">${t(L.tl)}</text>`;
+  s += `<text x="575" y="${tBot - 18}" class="sub">${t(L.g)}</text>`;
+  s += `<text x="575" y="${bBot - 40}" class="val">${t(L.bl)}</text>`;
+  s += `<text x="575" y="${bBot - 18}" class="sub">${t(L.f)}</text>`;
+  s += `<text x="575" y="${tBot + 32}" class="sub" style="fill:${AC}">${t(L.mc)}</text>`;
+  return `<svg class="dg" viewBox="0 0 1100 300" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* Note values: each row splits the bar in two. */
+function diaValues() {
+  const L = {
+    title:{zh:'音符時值：每一層都對半分', en:'Note values: each row halves the one above', fr:'Les valeurs : chaque ligne divise la précédente par deux'},
+    rows:[
+      [{zh:'全音符', en:'Whole note', fr:'Ronde'}, {zh:'4 拍', en:'4 beats', fr:'4 temps'}],
+      [{zh:'二分音符', en:'Half note', fr:'Blanche'}, {zh:'2 拍', en:'2 beats', fr:'2 temps'}],
+      [{zh:'四分音符', en:'Quarter note', fr:'Noire'}, {zh:'1 拍', en:'1 beat', fr:'1 temps'}],
+      [{zh:'八分音符', en:'Eighth note', fr:'Croche'}, {zh:'½ 拍', en:'½ beat', fr:'½ temps'}],
+      [{zh:'十六分音符', en:'Sixteenth note', fr:'Double croche'}, {zh:'¼ 拍', en:'¼ beat', fr:'¼ temps'}],
+    ],
+    foot:{zh:'以 4/4 拍、四分音符為一拍計算', en:'Counted in 4/4 with the quarter note as the beat', fr:'Compté en 4/4, la noire valant un temps'},
+  };
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  const X0 = 200, WID = 680;
+  for (let r = 0; r < 5; r++) {
+    const n = 1 << r, y = 78 + r * 62;
+    s += `<text x="0" y="${y + 4}" class="val">${t(L.rows[r][0])}</text><text x="0" y="${y + 22}" class="sub">${t(L.rows[r][1])}</text>`;
+    const xs = [];
+    for (let i = 0; i < n; i++) {
+      const x = X0 + (i + 0.5) * WID / n; xs.push(x);
+      s += `<ellipse cx="${x}" cy="${y}" rx="9.5" ry="6.8" transform="rotate(-20 ${x} ${y})" class="${r < 2 ? 'hollow' : 'head'}"/>`;
+      if (r >= 1) s += `<line x1="${x + 8.5}" y1="${y - 2}" x2="${x + 8.5}" y2="${y - 38}" class="stem"/>`;
+    }
+    const grp = r === 3 ? 2 : r === 4 ? 4 : 0;
+    if (grp) for (let g = 0; g < n; g += grp) {
+      const a = xs[g] + 7.5, b = xs[g + grp - 1] + 9.5;
+      s += `<rect x="${a}" y="${y - 40}" width="${b - a}" height="5" class="beam"/>`;
+      if (r === 4) s += `<rect x="${a}" y="${y - 31}" width="${b - a}" height="5" class="beam"/>`;
+    }
+    if (r) s += `<line x1="${X0}" y1="${y - 46}" x2="${X0 + WID}" y2="${y - 46}" class="grid"/>`;
+  }
+  s += `<text x="${X0}" y="388" class="sub">${t(L.foot)}</text>`;
+  return `<svg class="dg" viewBox="0 0 900 400" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* A semitone ruler: thirteen cells, the chosen degrees lit, steps labelled. */
+function ruler(y, title, marks, names, stepLabels, colour) {
+  const X0 = 210, CW = 50;
+  let s = `<text x="0" y="${y + 24}" class="val">${t(title)}</text>`;
+  for (let i = 0; i <= 12; i++) {
+    const on = marks.includes(i);
+    s += `<rect x="${X0 + i * CW}" y="${y}" width="${CW - 6}" height="36" rx="7" fill="${on ? colour : 'rgba(148,163,184,0.08)'}" stroke="${on ? colour : 'rgba(148,163,184,0.25)'}" opacity="${on ? 0.95 : 1}"/>`;
+    const nm = names[i];
+    if (nm) s += `<text x="${X0 + i * CW + (CW - 6) / 2}" y="${y + 23}" text-anchor="middle" style="fill:${on ? '#0f172a' : '#64748b'};font-size:13px;font-weight:800">${nm}</text>`;
+  }
+  if (stepLabels) for (let k = 0; k < marks.length - 1; k++) {
+    const a = X0 + marks[k] * CW + 22, b = X0 + marks[k + 1] * CW + 22, m = (a + b) / 2;
+    s += `<path d="M${a} ${y + 40} Q${m} ${y + 58} ${b} ${y + 40}" fill="none" stroke="${colour}" stroke-width="1.6"/>`;
+    s += `<text x="${m}" y="${y + 70}" text-anchor="middle" class="sub" style="fill:${colour}">${t(stepLabels[k])}</text>`;
+  }
+  return s;
+}
+const CHROM = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B','C'];
+const W_ = {zh:'全', en:'W', fr:'T'}, H_ = {zh:'半', en:'H', fr:'½'}, WH = {zh:'全半', en:'W+H', fr:'T+½'};
+
+function diaScales() {
+  const L = {
+    title:{zh:'音階的全音與半音排列', en:'Whole and half steps in the scales', fr:'Tons et demi-tons dans les gammes'},
+    maj:{zh:'C 大調', en:'C major', fr:'Do majeur'},
+    min:{zh:'C 自然小調', en:'C natural minor', fr:'Do mineur naturel'},
+    har:{zh:'C 和聲小調', en:'C harmonic minor', fr:'Do mineur harmonique'},
+    pen:{zh:'C 大調五聲音階', en:'C major pentatonic', fr:'Pentatonique de do'},
+  };
+  const nm = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B','C'];
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  s += ruler(44, L.maj, [0,2,4,5,7,9,11,12], CHROM.map((c,i)=>[0,2,4,5,7,9,11,12].includes(i)?['C','D','E','F','G','A','B','C'][[0,2,4,5,7,9,11,12].indexOf(i)]:''), [W_,W_,H_,W_,W_,W_,H_], '#a78bfa');
+  s += ruler(140, L.min, [0,2,3,5,7,8,10,12], nm.map((c,i)=>[0,2,3,5,7,8,10,12].includes(i)?c:''), [W_,H_,W_,W_,H_,W_,W_], '#38bdf8');
+  s += ruler(236, L.har, [0,2,3,5,7,8,11,12], CHROM.map((c,i)=>[0,2,3,5,7,8,11,12].includes(i)?['C','D','E♭','F','G','A♭','B','C'][[0,2,3,5,7,8,11,12].indexOf(i)]:''), [W_,H_,W_,W_,H_,WH,H_], '#f472b6');
+  s += ruler(332, L.pen, [0,2,4,7,9,12], CHROM.map((c,i)=>[0,2,4,7,9,12].includes(i)?['C','D','E','G','A','C'][[0,2,4,7,9,12].indexOf(i)]:''), [W_,W_,WH,W_,WH], '#34d399');
+  return `<svg class="dg" viewBox="0 0 900 420" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+function diaTriads() {
+  const L = {
+    title:{zh:'三和弦：兩個三度疊起來', en:'Triads: two thirds stacked', fr:'Les accords de trois sons : deux tierces superposées'},
+    maj:{zh:'大三和弦 C', en:'Major triad C', fr:'Accord parfait majeur'},
+    min:{zh:'小三和弦 Cm', en:'Minor triad Cm', fr:'Accord parfait mineur'},
+    dim:{zh:'減三和弦 C°', en:'Diminished C°', fr:'Accord diminué'},
+    aug:{zh:'增三和弦 C+', en:'Augmented C+', fr:'Accord augmenté'},
+    M3:{zh:'大三度 4', en:'M3 · 4', fr:'3ce M · 4'}, m3:{zh:'小三度 3', en:'m3 · 3', fr:'3ce m · 3'},
+  };
+  const name = (pairs) => { const a = Array(13).fill(''); pairs.forEach(([i, n]) => a[i] = n); return a; };
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  s += ruler(44,  L.maj, [0,4,7], name([[0,'C'],[4,'E'],[7,'G']]), [L.M3, L.m3], '#a78bfa');
+  s += ruler(140, L.min, [0,3,7], name([[0,'C'],[3,'E♭'],[7,'G']]), [L.m3, L.M3], '#38bdf8');
+  s += ruler(236, L.dim, [0,3,6], name([[0,'C'],[3,'E♭'],[6,'G♭']]), [L.m3, L.m3], '#f472b6');
+  s += ruler(332, L.aug, [0,4,8], name([[0,'C'],[4,'E'],[8,'G♯']]), [L.M3, L.M3], '#fbbf24');
+  return `<svg class="dg" viewBox="0 0 900 420" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* Circle of fifths: majors outside, relative minors inside, key signature count around. */
+function diaCircle() {
+  const L = {
+    title:{zh:'五度圈', en:'The circle of fifths', fr:'Le cycle des quintes'},
+    cw:{zh:'順時針：每一步升高完全五度，多一個升記號', en:'Clockwise: up a perfect fifth, one more sharp', fr:'Sens horaire : une quinte plus haut, un dièse de plus'},
+    ccw:{zh:'逆時針：每一步升高完全四度，多一個降記號', en:'Anticlockwise: up a perfect fourth, one more flat', fr:'Sens antihoraire : une quarte plus haut, un bémol de plus'},
+    in:{zh:'內圈是同調號的關係小調', en:'Inner ring: the relative minor with the same signature', fr:'Cercle intérieur : le relatif mineur, même armure'},
+    nb:{zh:'相鄰的調只差一個音，轉調最自然', en:'Neighbours differ by one note: the smoothest modulations', fr:'Les voisins ne diffèrent que d’une note : modulations les plus douces'},
+    sh:{zh:'升記號順序：F C G D A E B', en:'Order of sharps: F C G D A E B', fr:'Ordre des dièses : fa do sol ré la mi si'},
+    fl:{zh:'降記號順序：B E A D G C F', en:'Order of flats: B E A D G C F', fr:'Ordre des bémols : si mi la ré sol do fa'},
+  };
+  const maj = ['C','G','D','A','E','B','F♯/G♭','D♭','A♭','E♭','B♭','F'];
+  const min = ['a','e','b','f♯','c♯','g♯/e♭','e♭/d♯','b♭','f','c','g','d'];
+  min[5] = 'g♯'; min[6] = 'e♭';
+  const sig = ['0','1♯','2♯','3♯','4♯','5♯','6♯/6♭','5♭','4♭','3♭','2♭','1♭'];
+  const cx = 250, cy = 270;
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="200" fill="rgba(167,139,250,0.06)" stroke="rgba(167,139,250,0.35)"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="145" fill="rgba(56,189,248,0.05)" stroke="rgba(56,189,248,0.3)"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="rgba(148,163,184,0.2)"/>`;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 2 * Math.PI - Math.PI / 2, a2 = (i + 0.5) / 12 * 2 * Math.PI - Math.PI / 2;
+    const P = r => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    s += `<line x1="${cx + 92 * Math.cos(a2)}" y1="${cy + 92 * Math.sin(a2)}" x2="${cx + 200 * Math.cos(a2)}" y2="${cy + 200 * Math.sin(a2)}" stroke="rgba(148,163,184,0.18)"/>`;
+    const [x1, y1] = P(172), [x2, y2] = P(118), [x3, y3] = P(222);
+    s += `<text x="${x1}" y="${y1 + 6}" text-anchor="middle" class="mono" style="font-size:${maj[i].length > 3 ? 13 : 18}px">${maj[i]}</text>`;
+    s += `<text x="${x2}" y="${y2 + 5}" text-anchor="middle" style="fill:#7dd3fc;font-size:15px;font-weight:800">${min[i]}</text>`;
+    s += `<text x="${x3}" y="${y3 + 5}" text-anchor="middle" class="sub" style="font-size:12px">${sig[i]}</text>`;
+  }
+  s += `<path d="M${cx + 40} ${cy - 235} A 240 240 0 0 1 ${cx + 150} ${cy - 190}" fill="none" stroke="${AC}" stroke-width="2.5" marker-end="url(#arr)"/>`;
+  s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${AC}"/></marker></defs>`;
+  const lines = [[L.cw, AC], [L.ccw, '#f472b6'], [L.in, '#7dd3fc'], [L.nb, '#cbd5e1'], [L.sh, '#fbbf24'], [L.fl, '#fbbf24']];
+  lines.forEach(([x, c], k) => s += `<text x="510" y="${130 + k * 46}" class="val" style="fill:${c}">${t(x)}</text>`);
+  return `<svg class="dg" viewBox="0 0 1000 510" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* ═══════════════════════════ Content ═══════════════════════════ */
+const C1 = '#a78bfa', C2 = '#38bdf8', C3 = '#f472b6', C4 = '#fbbf24', C5 = '#34d399', C6 = '#fb923c', C7 = '#c084fc', C8 = '#22d3ee', C9 = '#94a3b8';
+
+CourseKit.start({
+icon:'fa-music', accent:'#a78bfa', accent2:'#38bdf8', bg:'#09080d',
+dia:{ keys: diaKeys, staff: diaStaff, values: diaValues, scales: diaScales, circle: diaCircle, triads: diaTriads },
+ui:{
+zh:{
+ 'doc.title':'樂理入門 | 音名、節奏、音階與和弦',
+ 'hdr.badge':'樂理入門','hdr.title':'樂理入門：音名、節奏、音階與和弦',
+ 'intro':'樂理不是規則，而是描述音樂的語言：它解釋為什麼某些音放在一起好聽、為什麼一首歌聽起來「回到家了」，也讓你看懂樂譜、和別人討論音樂。不論你彈鋼琴、古箏、吉他，或只是想聽懂古典與流行音樂，用的都是同一套語言。',
+ 'intro2':'這一卷由小到大排列：從單一個音的高低與名字開始，接著是五線譜、節奏與拍號，再到音階、調性與五度圈，然後是音程、和弦與和聲進行，最後是速度、力度等表情記號與曲式。每張圖都依音高與時值實際計算繪製。想知道這些規則是怎麼一路演變而來的，可以接著讀「西洋音樂史」。',
+ 'footer':'樂理入門參考。本卷以西方十二平均律與大小調體系為主；記譜與音名在各國略有不同（例如德國以 H 代表 B，法國以固定唱名 do ré mi 代表音名），文中會一併標出。'
+},
+en:{
+ 'doc.title':'Music Theory: Notes, Rhythm, Scales & Chords',
+ 'hdr.badge':'MUSIC THEORY PRIMER','hdr.title':'Music theory: notes, rhythm, scales and chords',
+ 'intro':'Music theory is not a set of rules but a language for describing music: it explains why certain notes sound good together, why a song feels like it has “come home”, and it lets you read a score and talk about music with others. Whether you play piano, guzheng or guitar, or simply want to understand classical and pop music, it is the same language.',
+ 'intro2':'This volume builds from small to large: the pitch and name of a single note, then the staff, rhythm and time signatures, then scales, keys and the circle of fifths, then intervals, chords and progressions, and finally tempo, dynamics and form. Every diagram is computed from real pitches and durations. To see how these rules came about, continue with “Western Music History”.',
+ 'footer':'An introductory music theory reference, centred on Western equal temperament and the major–minor system. Notation and note names vary by country (Germany writes H for B; France names notes with fixed solfège, do ré mi); both are given where relevant.'
+},
+fr:{
+ 'doc.title':'Solfège et théorie : notes, rythme, gammes & accords',
+ 'hdr.badge':'INITIATION À LA THÉORIE','hdr.title':'Théorie musicale : notes, rythme, gammes et accords',
+ 'intro':'La théorie musicale n’est pas un règlement, c’est une langue pour décrire la musique : elle explique pourquoi certaines notes sonnent bien ensemble, pourquoi une chanson semble « revenir à la maison », et elle permet de lire une partition et d’en parler. Piano, guzheng, guitare ou simple écoute du classique et de la pop : c’est la même langue.',
+ 'intro2':'Ce volume va du plus petit au plus grand : la hauteur et le nom d’une note, puis la portée, le rythme et les mesures, puis les gammes, tonalités et le cycle des quintes, puis les intervalles, accords et enchaînements, et enfin tempo, nuances et formes. Chaque schéma est calculé à partir de hauteurs et de durées réelles. Pour voir comment ces règles sont nées, poursuivez avec « Histoire de la musique occidentale ».',
+ 'footer':'Une référence d’initiation, centrée sur le tempérament égal et le système majeur–mineur occidental. La notation varie selon les pays (l’allemand écrit H pour si ; le français nomme les notes en solfège fixe, do ré mi) ; les deux sont indiqués quand c’est utile.'
+}},
+sections:[
+
+/* ── 1. Pitch & note names ── */
+{ id:'pitch', i:'fa-wave-square', c:C1,
+  nav:{zh:'音高', en:'Pitch', fr:'Hauteur'},
+  eyebrow:{zh:'第一章', en:'Chapter 1', fr:'Chapitre 1'},
+  h2:{zh:'音高、音名與鍵盤', en:'Pitch, note names and the keyboard', fr:'Hauteur, noms des notes et clavier'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'聲音的高低取決於振動的<strong class="text-white">頻率</strong>：每秒振動越多次，音就越高。現代標準音是 <strong class="text-white">A4 = 440 Hz</strong>。頻率加倍，音就高一個<strong class="text-white">八度</strong>，聽起來是「同一個音，只是更高」，所以八度兩端用同一個名字。西方音樂把一個八度平均切成 <strong class="text-white">12 個半音</strong>，每個半音的頻率比是 2 的 12 次方根（約 1.0595），這就是<strong class="text-white">十二平均律</strong>。',
+    en:'How high a sound is depends on its <strong class="text-white">frequency</strong>: the more vibrations per second, the higher the note. The modern reference pitch is <strong class="text-white">A4 = 440 Hz</strong>. Doubling the frequency raises the note by an <strong class="text-white">octave</strong>, which sounds like “the same note, only higher”, so both ends share a name. Western music divides the octave into <strong class="text-white">12 equal semitones</strong>, each a frequency ratio of the twelfth root of 2 (about 1.0595): this is <strong class="text-white">equal temperament</strong>.',
+    fr:'La hauteur d’un son dépend de sa <strong class="text-white">fréquence</strong> : plus il vibre de fois par seconde, plus il est aigu. Le diapason moderne est <strong class="text-white">la3 = 440 Hz</strong> (A4 en notation internationale). Doubler la fréquence fait monter d’une <strong class="text-white">octave</strong>, qui sonne comme « la même note, plus haut » : les deux extrémités portent le même nom. La musique occidentale divise l’octave en <strong class="text-white">12 demi-tons égaux</strong>, chacun dans un rapport de racine douzième de 2 (environ 1,0595) : c’est le <strong class="text-white">tempérament égal</strong>.'} },
+  { type:'dia', k:'keys' },
+  { type:'cards', cols:3, items:[
+    { i:'fa-keyboard', t:{zh:'白鍵：七個自然音', en:'White keys: seven naturals', fr:'Touches blanches : sept notes naturelles'}, tag:{zh:'C D E F G A B', en:'C D E F G A B', fr:'do ré mi fa sol la si'},
+      p:{zh:'白鍵依序是 C D E F G A B，再回到 C。相鄰白鍵大多相隔<strong class="text-white">全音</strong>（兩個半音），只有 E–F 和 B–C 相隔<strong class="text-white">半音</strong>，所以那裡沒有黑鍵。', en:'The white keys run C D E F G A B and back to C. Most neighbouring white keys are a <strong class="text-white">whole step</strong> (two semitones) apart; only E–F and B–C are a <strong class="text-white">half step</strong>, which is why there is no black key between them.', fr:'Les touches blanches vont de do à si puis reviennent à do. La plupart des voisines sont à un <strong class="text-white">ton</strong> (deux demi-tons) ; seuls mi–fa et si–do sont à un <strong class="text-white">demi-ton</strong>, d’où l’absence de touche noire.'} },
+    { i:'fa-hashtag', t:{zh:'變音記號', en:'Accidentals', fr:'Altérations'}, tag:{zh:'♯ ♭ ♮', en:'♯ ♭ ♮', fr:'♯ ♭ ♮'},
+      p:{zh:'<strong class="text-white">升記號 ♯</strong> 升高半音，<strong class="text-white">降記號 ♭</strong> 降低半音，<strong class="text-white">還原記號 ♮</strong> 取消前面的升降。另有重升 𝄪 與重降 𝄫，各移動兩個半音。', en:'A <strong class="text-white">sharp ♯</strong> raises a note by a semitone, a <strong class="text-white">flat ♭</strong> lowers it, a <strong class="text-white">natural ♮</strong> cancels either. Double sharps 𝄪 and double flats 𝄫 move two semitones.', fr:'Le <strong class="text-white">dièse ♯</strong> hausse d’un demi-ton, le <strong class="text-white">bémol ♭</strong> baisse d’un demi-ton, le <strong class="text-white">bécarre ♮</strong> annule. Double dièse 𝄪 et double bémol 𝄫 déplacent de deux demi-tons.'} },
+    { i:'fa-equals', t:{zh:'等音', en:'Enharmonics', fr:'Enharmonie'}, tag:{zh:'同一個鍵，兩個名字', en:'One key, two names', fr:'Une touche, deux noms'},
+      p:{zh:'C♯ 和 D♭ 在鋼琴上是同一個鍵，稱為<strong class="text-white">等音</strong>。用哪個名字取決於調性：D 大調寫 C♯，A♭ 大調寫 D♭。E♯ 其實就是 F。', en:'C♯ and D♭ are the same key on a piano: they are <strong class="text-white">enharmonic</strong>. Which name you use depends on the key: D major writes C♯, A♭ major writes D♭. E♯ is simply F.', fr:'Do♯ et ré♭ sont la même touche : ils sont <strong class="text-white">enharmoniques</strong>. Le nom dépend de la tonalité : ré majeur écrit do♯, la♭ majeur écrit ré♭. Mi♯ n’est autre que fa.'} },
+  ]},
+  { type:'h3', t:{zh:'各地的音名系統', en:'Note names around the world', fr:'Les systèmes de noms de notes'} },
+  { type:'table', head:[{zh:'系統', en:'System', fr:'Système'}, {zh:'1', en:'1', fr:'1'}, {zh:'2', en:'2', fr:'2'}, {zh:'3', en:'3', fr:'3'}, {zh:'4', en:'4', fr:'4'}, {zh:'5', en:'5', fr:'5'}, {zh:'6', en:'6', fr:'6'}, {zh:'7', en:'7', fr:'7'}], rows:[
+    [{zh:'英文字母（台灣、英美）', en:'Letters (English)', fr:'Lettres (anglais)'}, 'C','D','E','F','G','A','B'],
+    [{zh:'德文', en:'German', fr:'Allemand'}, 'C','D','E','F','G','A','H'],
+    [{zh:'固定唱名（法、義、西）', en:'Fixed do (France, Italy, Spain)', fr:'Solfège fixe (France, Italie, Espagne)'}, 'do','ré / re','mi','fa','sol','la','si'],
+    [{zh:'首調唱名（英美 tonic sol-fa）', en:'Movable do (tonic sol-fa)', fr:'Do mobile (tonic sol-fa)'}, 'do','re','mi','fa','sol','la','ti'],
+    [{zh:'簡譜數字（C 調）', en:'Numbered notation (in C)', fr:'Notation chiffrée (en do)'}, '1','2','3','4','5','6','7'],
+  ]},
+  { type:'note', p:{
+    zh:'<strong class="text-white">固定唱名</strong>的 do 永遠是 C；<strong class="text-white">首調唱名</strong>與<strong class="text-white">簡譜</strong>的 do／1 則是「這個調的主音」，在 D 調裡 1 就是 D。古箏譜與台灣的流行歌譜多用簡譜，所以古箏的 D 調定弦裡，「1」彈出來是 D。八度編號方面，國際上把中央 C 叫 C4，但法國傳統叫 do3，查資料時要留意。',
+    en:'In <strong class="text-white">fixed do</strong>, do is always C. In <strong class="text-white">movable do</strong> and <strong class="text-white">numbered notation</strong>, do or 1 is the tonic of the current key: in D, 1 is D. Guzheng scores and much Chinese and Taiwanese pop sheet music use numbered notation, so in the guzheng’s D tuning “1” sounds D. For octave numbers, middle C is C4 internationally but do3 in the French tradition: check which one a source uses.',
+    fr:'En <strong class="text-white">solfège fixe</strong>, do est toujours C. En <strong class="text-white">do mobile</strong> et en <strong class="text-white">notation chiffrée</strong>, do ou 1 est la tonique du ton : en ré, 1 vaut ré. Les partitions de guzheng et beaucoup de partitions pop chinoises utilisent les chiffres ; dans l’accord en ré du guzheng, « 1 » sonne ré. Pour les octaves, le do central est C4 en notation internationale mais do3 dans la tradition française : vérifiez la convention de la source.'} },
+]},
+
+/* ── 2. Staff & clefs ── */
+{ id:'staff', i:'fa-bars', c:C2,
+  nav:{zh:'五線譜', en:'Staff', fr:'Portée'},
+  eyebrow:{zh:'第二章', en:'Chapter 2', fr:'Chapitre 2'},
+  h2:{zh:'五線譜與譜號', en:'The staff and clefs', fr:'La portée et les clés'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'五線譜由五條線、四個間組成，由下往上數。音符在線上或間上，越高的位置音越高；每往上移一格（線到間，或間到線）就是往上一個<strong class="text-white">音級</strong>。超出五線的音畫在<strong class="text-white">加線</strong>上。<strong class="text-white">譜號</strong>寫在每行開頭，告訴你哪條線是哪個音，沒有譜號，五線譜無法讀。',
+    en:'The staff has five lines and four spaces, counted from the bottom. Notes sit on a line or in a space; higher on the staff means higher in pitch, and each move from line to space or space to line is one <strong class="text-white">step</strong> of the scale. Notes beyond the staff go on <strong class="text-white">ledger lines</strong>. The <strong class="text-white">clef</strong> at the start of each line tells you which line is which note: without it the staff cannot be read.',
+    fr:'La portée compte cinq lignes et quatre interlignes, numérotés de bas en haut. Les notes se placent sur une ligne ou dans un interligne ; plus haut signifie plus aigu, et chaque passage ligne–interligne monte d’un <strong class="text-white">degré</strong>. Au-delà, on ajoute des <strong class="text-white">lignes supplémentaires</strong>. La <strong class="text-white">clé</strong> en début de portée indique quelle ligne porte quelle note : sans elle, impossible de lire.'} },
+  { type:'dia', k:'staff' },
+  { type:'cards', cols:3, items:[
+    { i:'fa-g', t:{zh:'高音譜號', en:'Treble clef', fr:'Clé de sol'}, tag:{zh:'右手、人聲高音、小提琴、長笛', en:'Right hand, high voices, violin, flute', fr:'Main droite, voix aiguës, violon, flûte'},
+      p:{zh:'又叫 G 譜號，定出第二線是 G4。記法：線由下往上 E G B D F，間拼成 F A C E。', en:'Also called the G clef: it fixes the second line as G4. Lines bottom to top: E G B D F; spaces spell F A C E.', fr:'Elle fixe la deuxième ligne comme sol. Lignes de bas en haut : mi sol si ré fa ; interlignes : fa la do mi.'} },
+    { i:'fa-f', t:{zh:'低音譜號', en:'Bass clef', fr:'Clé de fa'}, tag:{zh:'左手、男低音、大提琴、低音管', en:'Left hand, low voices, cello, bassoon', fr:'Main gauche, voix graves, violoncelle, basson'},
+      p:{zh:'又叫 F 譜號，兩點夾住第四線 F3。線由下往上 G B D F A，間 A C E G。', en:'Also called the F clef: its two dots frame the fourth line, F3. Lines: G B D F A; spaces: A C E G.', fr:'Ses deux points encadrent la quatrième ligne, fa. Lignes : sol si ré fa la ; interlignes : la do mi sol.'} },
+    { i:'fa-c', t:{zh:'中音譜號', en:'C clefs', fr:'Clés d’ut'}, tag:{zh:'中提琴、長號高音域', en:'Viola, upper trombone', fr:'Alto, trombone aigu'},
+      p:{zh:'C 譜號的中心指向中央 C。放在第三線叫中音譜號（中提琴），放在第四線叫次中音譜號（大提琴與長號的高音域）。', en:'The centre of the C clef points to middle C. On the third line it is the alto clef (viola); on the fourth, the tenor clef (high cello and trombone).', fr:'Le centre de la clé d’ut désigne le do central. Sur la troisième ligne : clé d’ut 3 (alto) ; sur la quatrième : clé d’ut 4 (violoncelle et trombone aigus).'} },
+  ]},
+  { type:'steps', items:[
+    { t:{zh:'先背地標音', en:'Learn landmark notes first', fr:'Apprenez d’abord des repères'}, p:{zh:'不要一個一個數。先記住中央 C、高音譜號的 G4 與 C5、低音譜號的 F3 與 C3，其他音從最近的地標往上下推。', en:'Do not count up from the bottom each time. Memorise middle C, G4 and C5 in the treble, F3 and C3 in the bass, and read the rest from the nearest landmark.', fr:'Ne comptez pas depuis le bas à chaque fois. Retenez le do central, sol et do aigus en clé de sol, fa et do graves en clé de fa, et lisez le reste à partir du repère le plus proche.'} },
+    { t:{zh:'看方向與距離', en:'Read direction and distance', fr:'Lisez la direction et l’écart'}, p:{zh:'熟練的讀譜者看的是「往上三度、往下二度」這種形狀，而不是每個音的名字。線到線、間到間都是三度。', en:'Fluent readers see shapes such as “up a third, down a step” rather than individual names. Line to line, or space to space, is always a third.', fr:'Les bons lecteurs voient des formes, « une tierce au-dessus, un degré en dessous », plutôt que des noms. De ligne à ligne ou d’interligne à interligne, c’est toujours une tierce.'} },
+    { t:{zh:'先看調號與拍號', en:'Check key and time signatures first', fr:'Regardez d’abord armure et mesure'}, p:{zh:'譜號後面依序是調號（哪些音要一直升或降）與拍號（每小節幾拍）。開始演奏前先確認這兩樣。', en:'After the clef come the key signature (which notes are always sharp or flat) and the time signature (how many beats per bar). Check both before you play.', fr:'Après la clé viennent l’armure (les notes toujours altérées) et le chiffrage de mesure (le nombre de temps). Vérifiez-les avant de jouer.'} },
+    { t:{zh:'每天讀一點新譜', en:'Sight-read a little every day', fr:'Déchiffrez un peu chaque jour'}, p:{zh:'讀譜靠的是熟悉度。每天五分鐘讀一段沒看過的簡單旋律，比一週一次讀一小時更有效。', en:'Reading is familiarity. Five minutes a day on a simple melody you have never seen beats an hour once a week.', fr:'La lecture est affaire d’habitude. Cinq minutes par jour sur une mélodie simple inconnue valent mieux qu’une heure par semaine.'} },
+  ]},
+]},
+
+/* ── 3. Rhythm ── */
+{ id:'rhythm', i:'fa-drum', c:C3,
+  nav:{zh:'節奏', en:'Rhythm', fr:'Rythme'},
+  eyebrow:{zh:'第三章', en:'Chapter 3', fr:'Chapitre 3'},
+  h2:{zh:'節奏、音符時值與拍號', en:'Rhythm, note values and time signatures', fr:'Rythme, valeurs et mesures'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'<strong class="text-white">拍</strong>是音樂裡穩定的脈搏，像心跳；<strong class="text-white">節奏</strong>是音符在拍子上的長短排列。音符的形狀告訴你它佔多長：空心或實心、有沒有符桿、有幾條符尾。每一種都剛好是上一種的一半。',
+    en:'The <strong class="text-white">beat</strong> is music’s steady pulse, like a heartbeat; <strong class="text-white">rhythm</strong> is how long and short notes are arranged over it. A note’s shape tells you its length: hollow or filled head, with or without a stem, and how many flags or beams. Each value is exactly half the one before.',
+    fr:'Le <strong class="text-white">temps</strong> est la pulsation régulière de la musique, comme un battement de cœur ; le <strong class="text-white">rythme</strong> est l’agencement des durées sur cette pulsation. La forme de la note indique sa durée : tête blanche ou noire, avec ou sans hampe, nombre de crochets ou de barres. Chaque valeur vaut la moitié de la précédente.'} },
+  { type:'dia', k:'values' },
+  { type:'cards', cols:4, items:[
+    { i:'fa-circle-dot', t:{zh:'附點', en:'Dot', fr:'Point'}, tag:{zh:'加上本身的一半', en:'Adds half its value', fr:'Ajoute la moitié'},
+      p:{zh:'附點二分音符 = 2 + 1 = 3 拍；附點四分音符 = 1½ 拍。', en:'Dotted half = 2 + 1 = 3 beats; dotted quarter = 1½ beats.', fr:'Blanche pointée = 2 + 1 = 3 temps ; noire pointée = 1½ temps.'} },
+    { i:'fa-link', t:{zh:'連結線', en:'Tie', fr:'Liaison de prolongation'}, tag:{zh:'同音相連', en:'Same pitch joined', fr:'Même note prolongée'},
+      p:{zh:'把兩個相同音高的音符連成一個長音，常用於跨小節線。不同音高之間的弧線則是圓滑線，意思不同。', en:'Joins two notes of the same pitch into one long note, often across a barline. A curve between different pitches is a slur, which means something else.', fr:'Unit deux notes de même hauteur en une seule, souvent par-delà la barre de mesure. Entre hauteurs différentes, la courbe est une liaison d’expression.'} },
+    { i:'fa-3', t:{zh:'三連音', en:'Triplet', fr:'Triolet'}, tag:{zh:'三個塞進兩個的時間', en:'Three in the time of two', fr:'Trois pour deux'},
+      p:{zh:'把一拍平分成三份，打破二分的規律，聽起來有搖擺感。', en:'Divides a beat into three equal parts, breaking the binary pattern and giving a lilt.', fr:'Divise le temps en trois parts égales, rompt la binarité et donne un balancement.'} },
+    { i:'fa-bolt', t:{zh:'切分音', en:'Syncopation', fr:'Syncope'}, tag:{zh:'重音放在弱拍', en:'Accent off the beat', fr:'Accent à contretemps'},
+      p:{zh:'把重音放在原本不強的位置，是爵士、拉丁與流行音樂律動的來源。', en:'Places the accent where the beat is normally weak: the source of groove in jazz, Latin and pop.', fr:'Place l’accent là où le temps est faible : la source du groove en jazz, musiques latines et pop.'} },
+  ]},
+  { type:'h3', t:{zh:'拍號', en:'Time signatures', fr:'Les chiffrages de mesure'} },
+  { type:'lead', p:{
+    zh:'拍號上面的數字是<strong class="text-white">每小節幾拍</strong>，下面的數字是<strong class="text-white">以什麼音符為一拍</strong>（4 = 四分音符，8 = 八分音符）。每拍再對分的叫<strong class="text-white">單拍子</strong>，每拍分成三份的叫<strong class="text-white">複拍子</strong>。',
+    en:'The top number is <strong class="text-white">how many beats per bar</strong>; the bottom number is <strong class="text-white">which note gets the beat</strong> (4 = quarter, 8 = eighth). If each beat divides in two it is <strong class="text-white">simple</strong> time; if in three, <strong class="text-white">compound</strong> time.',
+    fr:'Le chiffre du haut indique <strong class="text-white">le nombre de temps par mesure</strong>, celui du bas <strong class="text-white">la valeur qui fait le temps</strong> (4 = noire, 8 = croche). Si chaque temps se divise en deux, la mesure est <strong class="text-white">simple</strong> ; en trois, <strong class="text-white">composée</strong>.'} },
+  { type:'table', head:[{zh:'拍號', en:'Signature', fr:'Mesure'}, {zh:'類型', en:'Type', fr:'Type'}, {zh:'感覺', en:'Feel', fr:'Ressenti'}, {zh:'例子', en:'Examples', fr:'Exemples'}], rows:[
+    ['2/4', {zh:'二拍子（單）', en:'Simple duple', fr:'Binaire simple'}, {zh:'強、弱：進行曲', en:'Strong–weak: march', fr:'Fort–faible : marche'}, {zh:'進行曲、波卡、許多兒歌', en:'Marches, polkas, many children’s songs', fr:'Marches, polkas, comptines'}],
+    ['3/4', {zh:'三拍子（單）', en:'Simple triple', fr:'Ternaire simple'}, {zh:'強、弱、弱：搖擺', en:'Strong–weak–weak: swaying', fr:'Fort–faible–faible : balancé'}, {zh:'圓舞曲、小步舞曲、馬祖卡', en:'Waltz, minuet, mazurka', fr:'Valse, menuet, mazurka'}],
+    ['4/4', {zh:'四拍子（單）', en:'Simple quadruple', fr:'Quaternaire simple'}, {zh:'強、弱、次強、弱', en:'Strong–weak–medium–weak', fr:'Fort–faible–mi-fort–faible'}, {zh:'絕大多數流行歌、搖滾，又寫作 C', en:'Most pop and rock; also written C', fr:'La plupart de la pop et du rock ; aussi noté C'}],
+    ['6/8', {zh:'二拍子（複）', en:'Compound duple', fr:'Binaire composée'}, {zh:'兩大拍，每拍三個八分音符', en:'Two big beats of three eighths', fr:'Deux grands temps de trois croches'}, {zh:'船歌、吉格舞、抒情慢歌', en:'Barcarolle, jig, slow ballads', fr:'Barcarolle, gigue, ballades'}],
+    ['5/4, 7/8', {zh:'不規則拍子', en:'Irregular', fr:'Irrégulière'}, {zh:'2＋3 或 2＋2＋3 的組合', en:'Groups of 2+3 or 2+2+3', fr:'Groupes 2+3 ou 2+2+3'}, {zh:'巴爾幹民俗音樂、前衛搖滾、爵士', en:'Balkan folk, prog rock, jazz', fr:'Musiques des Balkans, rock progressif, jazz'}],
+  ]},
+  { type:'counts', t:{zh:'4/4：數「1 與 2 與 3 與 4 與」', en:'4/4: count “1 and 2 and 3 and 4 and”', fr:'4/4 : comptez « 1 et 2 et 3 et 4 et »'}, p:{zh:'數字是拍點，「與」是兩拍之間的反拍。重音在 1，其次是 3。', en:'Numbers are the beats; “and” is the offbeat between them. The main accent is on 1, the secondary on 3.', fr:'Les chiffres sont les temps, « et » le contretemps. L’accent principal est sur 1, le secondaire sur 3.'}, items:[
+    { n:'1', p:{zh:'強', en:'Strong', fr:'Fort'} }, { n:'&', p:{zh:'反拍', en:'Off', fr:'Contre'} }, { n:'2', p:{zh:'弱', en:'Weak', fr:'Faible'} }, { n:'&', p:{zh:'反拍', en:'Off', fr:'Contre'} },
+    { n:'3', p:{zh:'次強', en:'Medium', fr:'Mi-fort'} }, { n:'&', p:{zh:'反拍', en:'Off', fr:'Contre'} }, { n:'4', p:{zh:'弱', en:'Weak', fr:'Faible'} }, { n:'&', p:{zh:'反拍', en:'Off', fr:'Contre'} },
+  ]},
+  { type:'counts', t:{zh:'6/8：數「1 2 3 4 5 6」，感覺是兩大拍', en:'6/8: count “1 2 3 4 5 6”, felt in two', fr:'6/8 : comptez « 1 2 3 4 5 6 », ressenti en deux'}, items:[
+    { n:'1', p:{zh:'第一大拍', en:'Big beat 1', fr:'Grand temps 1'} }, { n:'2', p:{zh:'弱', en:'Weak', fr:'Faible'} }, { n:'3', p:{zh:'弱', en:'Weak', fr:'Faible'} },
+    { n:'4', p:{zh:'第二大拍', en:'Big beat 2', fr:'Grand temps 2'} }, { n:'5', p:{zh:'弱', en:'Weak', fr:'Faible'} }, { n:'6', p:{zh:'弱', en:'Weak', fr:'Faible'} },
+  ]},
+  { type:'note', p:{
+    zh:'休止符和音符一一對應：全休止符掛在第四線下、二分休止符坐在第三線上（「掛著的帽子」與「戴著的帽子」），四分休止符像閃電，八分休止符像數字 7。休止也要數拍，安靜的時間同樣屬於節奏。',
+    en:'Each note value has a matching rest: the whole rest hangs from the fourth line, the half rest sits on the third (a hat held versus a hat worn), the quarter rest looks like a lightning bolt, the eighth rest like a 7. Rests are counted too: silence is part of the rhythm.',
+    fr:'Chaque valeur a son silence : la pause est suspendue sous la quatrième ligne, la demi-pause posée sur la troisième, le soupir ressemble à un éclair, le demi-soupir à un 7. Les silences se comptent aussi : ils font partie du rythme.'} },
+]},
+
+/* ── 4. Scales & keys ── */
+{ id:'scales', i:'fa-stairs', c:C4,
+  nav:{zh:'音階', en:'Scales', fr:'Gammes'},
+  eyebrow:{zh:'第四章', en:'Chapter 4', fr:'Chapitre 4'},
+  h2:{zh:'音階與調性', en:'Scales and keys', fr:'Gammes et tonalités'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'<strong class="text-white">音階</strong>是從一個音出發、依固定的全音與半音排列走到它的八度。決定音階「性格」的不是從哪個音開始，而是<strong class="text-white">全音與半音的位置</strong>。從任何一個音照著「全全半全全全半」走，都會得到一個大調音階。音階的第一個音叫<strong class="text-white">主音</strong>，是音樂的「家」；以它為中心組織起來的聲音世界就是<strong class="text-white">調性</strong>。',
+    en:'A <strong class="text-white">scale</strong> starts on one note and climbs to its octave in a fixed pattern of whole and half steps. What gives a scale its character is not where it starts but <strong class="text-white">where the half steps fall</strong>. Follow “W W H W W W H” from any note and you get a major scale. The first note is the <strong class="text-white">tonic</strong>, the music’s home; the world of sound organised around it is the <strong class="text-white">key</strong>.',
+    fr:'Une <strong class="text-white">gamme</strong> part d’une note et monte jusqu’à son octave selon un schéma fixe de tons et demi-tons. Son caractère ne dépend pas de la note de départ mais de <strong class="text-white">la place des demi-tons</strong>. Suivez « T T ½ T T T ½ » depuis n’importe quelle note et vous obtenez une gamme majeure. La première note est la <strong class="text-white">tonique</strong>, la « maison » ; l’univers organisé autour d’elle est la <strong class="text-white">tonalité</strong>.'} },
+  { type:'dia', k:'scales' },
+  { type:'cards', cols:4, items:[
+    { i:'fa-sun', t:{zh:'大調', en:'Major', fr:'Majeur'}, tag:{zh:'全全半全全全半', en:'W W H W W W H', fr:'T T ½ T T T ½'},
+      p:{zh:'明亮、穩定。第三音離主音四個半音（大三度）是關鍵。', en:'Bright and stable. The key ingredient is the third, four semitones above the tonic (a major third).', fr:'Lumineux et stable. L’élément clé est la tierce, à quatre demi-tons de la tonique (tierce majeure).'} },
+    { i:'fa-moon', t:{zh:'自然小調', en:'Natural minor', fr:'Mineur naturel'}, tag:{zh:'全半全全半全全', en:'W H W W H W W', fr:'T ½ T T ½ T T'},
+      p:{zh:'較暗、內斂。第三、六、七音都比大調低半音。', en:'Darker, more inward. The third, sixth and seventh are each a semitone lower than in major.', fr:'Plus sombre, plus intime. Les 3e, 6e et 7e degrés sont un demi-ton plus bas qu’en majeur.'} },
+    { i:'fa-arrow-up', t:{zh:'和聲小調', en:'Harmonic minor', fr:'Mineur harmonique'}, tag:{zh:'升高第七音', en:'Raised 7th', fr:'7e haussée'},
+      p:{zh:'把第七音升高成<strong class="text-white">導音</strong>，強烈地想回到主音；第六、七音之間出現一個增二度，帶有異國色彩。', en:'Raises the seventh into a <strong class="text-white">leading tone</strong> that pulls hard to the tonic; the gap between six and seven becomes an augmented second, with an exotic flavour.', fr:'Hausse la septième en <strong class="text-white">sensible</strong>, attirée vers la tonique ; l’écart entre 6e et 7e devient une seconde augmentée, aux couleurs orientales.'} },
+    { i:'fa-shuffle', t:{zh:'旋律小調', en:'Melodic minor', fr:'Mineur mélodique'}, tag:{zh:'上行升六、七音', en:'Raised 6th and 7th going up', fr:'6e et 7e haussées en montant'},
+      p:{zh:'為了讓旋律平順，上行時升高第六、七音，古典用法下行時還原成自然小調。', en:'For a smoother line, the sixth and seventh are raised going up; in classical usage they revert to natural minor coming down.', fr:'Pour une ligne plus souple, 6e et 7e sont haussées en montant ; en usage classique, on revient au mineur naturel en descendant.'} },
+  ]},
+  { type:'h3', t:{zh:'音階級數的名稱', en:'Scale degree names', fr:'Le nom des degrés'} },
+  { type:'table', head:[{zh:'級數', en:'Degree', fr:'Degré'}, {zh:'名稱', en:'Name', fr:'Nom'}, {zh:'C 大調', en:'In C major', fr:'En do majeur'}, {zh:'角色', en:'Role', fr:'Rôle'}], rows:[
+    ['1', {zh:'主音', en:'Tonic', fr:'Tonique'}, 'C', {zh:'家，最穩定', en:'Home, most stable', fr:'La maison, le plus stable'}],
+    ['2', {zh:'上主音', en:'Supertonic', fr:'Sus-tonique'}, 'D', {zh:'常導向屬音', en:'Often leads to the dominant', fr:'Mène souvent à la dominante'}],
+    ['3', {zh:'中音', en:'Mediant', fr:'Médiante'}, 'E', {zh:'決定大調或小調', en:'Decides major or minor', fr:'Décide majeur ou mineur'}],
+    ['4', {zh:'下屬音', en:'Subdominant', fr:'Sous-dominante'}, 'F', {zh:'離開家的第一步', en:'First step away from home', fr:'Premier pas hors de la maison'}],
+    ['5', {zh:'屬音', en:'Dominant', fr:'Dominante'}, 'G', {zh:'第二重要，最想回到主音', en:'Second in importance, pulls back home', fr:'Deuxième en importance, ramène à la tonique'}],
+    ['6', {zh:'下中音', en:'Submediant', fr:'Sus-dominante'}, 'A', {zh:'關係小調的主音', en:'Tonic of the relative minor', fr:'Tonique du relatif mineur'}],
+    ['7', {zh:'導音', en:'Leading tone', fr:'Sensible'}, 'B', {zh:'差半音到主音，強烈傾向解決', en:'A semitone below the tonic, wants to resolve', fr:'Un demi-ton sous la tonique, veut se résoudre'}],
+  ]},
+  { type:'h3', t:{zh:'教會調式與其他音階', en:'Modes and other scales', fr:'Modes et autres gammes'} },
+  { type:'table', head:[{zh:'調式', en:'Mode', fr:'Mode'}, {zh:'只用白鍵時從', en:'White keys from', fr:'Touches blanches depuis'}, {zh:'與大小調的差別', en:'Compared with major/minor', fr:'Par rapport au majeur/mineur'}, {zh:'聽起來像', en:'Sounds like', fr:'Couleur'}], rows:[
+    [{zh:'伊奧尼亞', en:'Ionian', fr:'Ionien'}, 'C', {zh:'＝大調', en:'= major', fr:'= majeur'}, {zh:'明亮', en:'Bright', fr:'Lumineux'}],
+    [{zh:'多利亞', en:'Dorian', fr:'Dorien'}, 'D', {zh:'小調，但第六音升高', en:'Minor with a raised 6th', fr:'Mineur avec 6te haussée'}, {zh:'爵士、放克、凱爾特民謠', en:'Jazz, funk, Celtic folk', fr:'Jazz, funk, folk celtique'}],
+    [{zh:'弗里吉亞', en:'Phrygian', fr:'Phrygien'}, 'E', {zh:'小調，但第二音降低', en:'Minor with a lowered 2nd', fr:'Mineur avec 2de abaissée'}, {zh:'佛朗明哥、西班牙風', en:'Flamenco, Spanish colour', fr:'Flamenco, couleur espagnole'}],
+    [{zh:'利地亞', en:'Lydian', fr:'Lydien'}, 'F', {zh:'大調，但第四音升高', en:'Major with a raised 4th', fr:'Majeur avec 4te augmentée'}, {zh:'夢幻、電影配樂', en:'Dreamy, film scores', fr:'Onirique, musiques de film'}],
+    [{zh:'混合利地亞', en:'Mixolydian', fr:'Mixolydien'}, 'G', {zh:'大調，但第七音降低', en:'Major with a lowered 7th', fr:'Majeur avec 7e abaissée'}, {zh:'藍調、搖滾', en:'Blues, rock', fr:'Blues, rock'}],
+    [{zh:'愛奧利亞', en:'Aeolian', fr:'Éolien'}, 'A', {zh:'＝自然小調', en:'= natural minor', fr:'= mineur naturel'}, {zh:'憂傷', en:'Melancholy', fr:'Mélancolique'}],
+    [{zh:'洛克里亞', en:'Locrian', fr:'Locrien'}, 'B', {zh:'第二、五音都降低', en:'Lowered 2nd and 5th', fr:'2de et 5te abaissées'}, {zh:'不穩定，少用', en:'Unstable, rarely used', fr:'Instable, rare'}],
+    [{zh:'五聲音階', en:'Pentatonic', fr:'Pentatonique'}, 'C D E G A', {zh:'去掉會產生半音的 4 與 7', en:'Drops 4 and 7, the notes that make half steps', fr:'Supprime 4 et 7, qui créent les demi-tons'}, {zh:'中國、日本、蘇格蘭民謠與藍調；古箏的定弦', en:'Chinese, Japanese, Scottish folk and blues; the guzheng’s tuning', fr:'Folk chinois, japonais, écossais et blues ; l’accord du guzheng'}],
+    [{zh:'藍調音階', en:'Blues scale', fr:'Gamme blues'}, 'C E♭ F G♭ G B♭', {zh:'小調五聲加上降五音（藍調音）', en:'Minor pentatonic plus the flat five (blue note)', fr:'Pentatonique mineure plus la quinte diminuée (blue note)'}, {zh:'藍調、搖滾吉他獨奏', en:'Blues, rock guitar solos', fr:'Blues, solos de guitare rock'}],
+  ]},
+  { type:'note', p:{
+    zh:'<strong class="text-white">調號</strong>寫在譜號後，列出整首曲子固定要升或降的音，免得每次都寫變音記號。升記號永遠依 F C G D A E B 的順序出現，降記號則相反：B E A D G C F。看升號調時，最後一個升號再往上半音就是大調主音（例如三個升號 F♯ C♯ G♯，G♯ 上半音是 A，所以是 A 大調）；看降號調時，倒數第二個降號就是主音（B♭ E♭ A♭ → E♭ 大調）。',
+    en:'The <strong class="text-white">key signature</strong> after the clef lists the notes sharpened or flattened throughout, so accidentals need not be written each time. Sharps always appear in the order F C G D A E B; flats in reverse, B E A D G C F. With sharps, a semitone above the last sharp is the major tonic (three sharps F♯ C♯ G♯: a semitone above G♯ is A, so A major). With flats, the second-to-last flat is the tonic (B♭ E♭ A♭ → E♭ major).',
+    fr:'L’<strong class="text-white">armure</strong> après la clé indique les notes altérées pour tout le morceau. Les dièses apparaissent toujours dans l’ordre fa do sol ré la mi si ; les bémols à l’inverse, si mi la ré sol do fa. Avec des dièses, un demi-ton au-dessus du dernier dièse donne la tonique majeure (fa♯ do♯ sol♯ → la majeur). Avec des bémols, l’avant-dernier bémol est la tonique (si♭ mi♭ la♭ → mi♭ majeur).'} },
+]},
+
+/* ── 5. Circle of fifths ── */
+{ id:'circle', i:'fa-circle-notch', c:C5,
+  nav:{zh:'五度圈', en:'Circle', fr:'Quintes'},
+  eyebrow:{zh:'第五章', en:'Chapter 5', fr:'Chapitre 5'},
+  h2:{zh:'五度圈：所有調的地圖', en:'The circle of fifths: a map of every key', fr:'Le cycle des quintes : la carte des tonalités'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'從 C 開始一直往上走完全五度：C → G → D → A → E → B → F♯……走十二步會回到 C。把這十二個調排成一圈，就是<strong class="text-white">五度圈</strong>。它同時回答好幾個問題：每個調有幾個升降記號、哪兩個調關係最近、和弦進行往哪裡走最自然。',
+    en:'Start on C and keep rising by perfect fifths: C → G → D → A → E → B → F♯… after twelve steps you are back on C. Arrange these twelve keys in a ring and you have the <strong class="text-white">circle of fifths</strong>. It answers several questions at once: how many sharps or flats each key has, which keys are closest, and where chord progressions naturally go.',
+    fr:'Partez de do et montez de quinte juste en quinte juste : do → sol → ré → la → mi → si → fa♯… au bout de douze pas, retour à do. Disposez ces douze tonalités en cercle : voici le <strong class="text-white">cycle des quintes</strong>. Il répond à plusieurs questions : combien d’altérations a chaque tonalité, lesquelles sont voisines, et où vont naturellement les enchaînements d’accords.'} },
+  { type:'dia', k:'circle' },
+  { type:'cards', cols:3, items:[
+    { i:'fa-people-arrows', t:{zh:'關係大小調', en:'Relative keys', fr:'Tons relatifs'}, tag:{zh:'同一組音，不同的家', en:'Same notes, different home', fr:'Mêmes notes, autre maison'},
+      p:{zh:'C 大調與 a 小調用完全相同的音（全白鍵），只是主音不同。關係小調的主音在大調主音下方小三度。', en:'C major and A minor use exactly the same notes (all white keys) with a different tonic. The relative minor’s tonic is a minor third below the major tonic.', fr:'Do majeur et la mineur utilisent exactement les mêmes notes (toutes les blanches), avec une autre tonique. Le relatif mineur se trouve une tierce mineure sous la tonique majeure.'} },
+    { i:'fa-arrows-left-right', t:{zh:'同主音大小調', en:'Parallel keys', fr:'Tons homonymes'}, tag:{zh:'同一個家，不同的光線', en:'Same home, different light', fr:'Même maison, autre lumière'},
+      p:{zh:'C 大調與 c 小調主音相同，但調號差三個（0 對 3♭）。古典作曲家常在兩者之間切換，製造明暗對比。', en:'C major and C minor share a tonic but differ by three accidentals (0 vs 3♭). Classical composers switch between them for light-and-shade contrast.', fr:'Do majeur et do mineur partagent la tonique mais diffèrent de trois altérations (0 contre 3♭). Les classiques passent de l’un à l’autre pour jouer sur l’ombre et la lumière.'} },
+    { i:'fa-route', t:{zh:'轉調', en:'Modulation', fr:'Modulation'}, tag:{zh:'鄰居最順', en:'Neighbours are smoothest', fr:'Les voisins d’abord'},
+      p:{zh:'在圈上相鄰的調只差一個音，轉過去幾乎不著痕跡。古典樂章最常轉到屬調（順時針一格）或關係大小調。', en:'Keys next to each other on the circle differ by one note, so moving between them is almost seamless. Classical movements most often modulate to the dominant (one step clockwise) or the relative key.', fr:'Deux tonalités voisines ne diffèrent que d’une note : le passage est presque imperceptible. Les mouvements classiques modulent le plus souvent à la dominante (un cran dans le sens horaire) ou au relatif.'} },
+  ]},
+  { type:'note', p:{
+    zh:'五度圈也是一張和弦地圖：逆時針走一格，就是「屬和弦回到主和弦」的方向（G → C、D → G）。爵士常見的 ii–V–I 與許多流行歌的副歌，都是沿著圓圈逆時針一步一步滑回家。',
+    en:'The circle is also a chord map: one step anticlockwise is the direction of “dominant resolving to tonic” (G → C, D → G). Jazz’s ii–V–I and many pop choruses simply slide home anticlockwise around the circle, one step at a time.',
+    fr:'Le cycle est aussi une carte des accords : un cran dans le sens antihoraire, c’est « la dominante qui se résout sur la tonique » (sol → do, ré → sol). Le ii–V–I du jazz et bien des refrains pop glissent ainsi vers la maison, cran par cran.'} },
+]},
+
+/* ── 6. Intervals ── */
+{ id:'intervals', i:'fa-ruler-horizontal', c:C6,
+  nav:{zh:'音程', en:'Intervals', fr:'Intervalles'},
+  eyebrow:{zh:'第六章', en:'Chapter 6', fr:'Chapitre 6'},
+  h2:{zh:'音程：兩個音之間的距離', en:'Intervals: the distance between two notes', fr:'Les intervalles : la distance entre deux notes'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'<strong class="text-white">音程</strong>有兩個部分：<strong class="text-white">度數</strong>是數音名（C 到 E 經過 C D E 三個音名，是三度），<strong class="text-white">性質</strong>是看實際有幾個半音（C 到 E 是 4 個半音，所以是大三度；C 到 E♭ 是 3 個，是小三度）。一、四、五、八度稱為<strong class="text-white">完全</strong>音程，二、三、六、七度則分大、小。',
+    en:'An <strong class="text-white">interval</strong> has two parts. The <strong class="text-white">number</strong> counts letter names (C to E spans C D E: a third). The <strong class="text-white">quality</strong> counts actual semitones (C to E is 4, a major third; C to E♭ is 3, a minor third). Unisons, fourths, fifths and octaves are <strong class="text-white">perfect</strong>; seconds, thirds, sixths and sevenths are major or minor.',
+    fr:'Un <strong class="text-white">intervalle</strong> a deux composantes. Le <strong class="text-white">nombre</strong> compte les noms de notes (do à mi passe par do ré mi : une tierce). La <strong class="text-white">qualité</strong> compte les demi-tons réels (do–mi = 4, tierce majeure ; do–mi♭ = 3, tierce mineure). Unisson, quarte, quinte et octave sont <strong class="text-white">justes</strong> ; secondes, tierces, sixtes et septièmes sont majeures ou mineures.'} },
+  { type:'table', head:[{zh:'半音數', en:'Semitones', fr:'Demi-tons'}, {zh:'音程', en:'Interval', fr:'Intervalle'}, {zh:'從 C 起', en:'From C', fr:'Depuis do'}, {zh:'聽感', en:'Sound', fr:'Couleur'}], rows:[
+    ['0', {zh:'完全一度（同度）', en:'Perfect unison (P1)', fr:'Unisson'}, 'C–C', {zh:'完全融合', en:'Total fusion', fr:'Fusion totale'}],
+    ['1', {zh:'小二度', en:'Minor second (m2)', fr:'Seconde mineure'}, 'C–D♭', {zh:'最刺耳、緊張', en:'Harshest, tense', fr:'La plus dure, tendue'}],
+    ['2', {zh:'大二度', en:'Major second (M2)', fr:'Seconde majeure'}, 'C–D', {zh:'輕微摩擦', en:'Mild friction', fr:'Légère friction'}],
+    ['3', {zh:'小三度', en:'Minor third (m3)', fr:'Tierce mineure'}, 'C–E♭', {zh:'柔和、帶憂鬱', en:'Soft, wistful', fr:'Douce, mélancolique'}],
+    ['4', {zh:'大三度', en:'Major third (M3)', fr:'Tierce majeure'}, 'C–E', {zh:'明亮、溫暖', en:'Bright, warm', fr:'Claire, chaleureuse'}],
+    ['5', {zh:'完全四度', en:'Perfect fourth (P4)', fr:'Quarte juste'}, 'C–F', {zh:'空靈、開放', en:'Open, hollow', fr:'Ouverte, creuse'}],
+    ['6', {zh:'增四度／減五度（三全音）', en:'Tritone (A4 / d5)', fr:'Triton (quarte augmentée / quinte diminuée)'}, 'C–F♯', {zh:'最不穩定，想解決', en:'Most unstable, wants to resolve', fr:'La plus instable, veut se résoudre'}],
+    ['7', {zh:'完全五度', en:'Perfect fifth (P5)', fr:'Quinte juste'}, 'C–G', {zh:'穩固、強力和弦的骨架', en:'Solid; the frame of power chords', fr:'Solide ; l’ossature des power chords'}],
+    ['8', {zh:'小六度', en:'Minor sixth (m6)', fr:'Sixte mineure'}, 'C–A♭', {zh:'甜而哀傷', en:'Sweet and sad', fr:'Douce et triste'}],
+    ['9', {zh:'大六度', en:'Major sixth (M6)', fr:'Sixte majeure'}, 'C–A', {zh:'溫暖、懷舊', en:'Warm, nostalgic', fr:'Chaleureuse, nostalgique'}],
+    ['10', {zh:'小七度', en:'Minor seventh (m7)', fr:'Septième mineure'}, 'C–B♭', {zh:'藍調、未完成感', en:'Bluesy, unfinished', fr:'Bluesy, inachevée'}],
+    ['11', {zh:'大七度', en:'Major seventh (M7)', fr:'Septième majeure'}, 'C–B', {zh:'銳利、渴望', en:'Sharp, yearning', fr:'Aiguë, pleine de désir'}],
+    ['12', {zh:'完全八度', en:'Perfect octave (P8)', fr:'Octave juste'}, 'C–C′', {zh:'同一個音，更高', en:'The same note, higher', fr:'La même note, plus haut'}],
+  ]},
+  { type:'cards', cols:3, items:[
+    { i:'fa-face-smile', t:{zh:'協和音程', en:'Consonance', fr:'Consonance'}, tag:{zh:'聽起來穩定', en:'Sounds at rest', fr:'Sonne au repos'},
+      p:{zh:'完全一、五、八度最協和；大小三度與六度是「不完全協和」，溫暖又有色彩，是和聲的主力。', en:'Unisons, fifths and octaves are the most consonant; thirds and sixths are “imperfect consonances”, warm and colourful, the workhorses of harmony.', fr:'Unisson, quinte et octave sont les plus consonants ; tierces et sixtes sont des « consonances imparfaites », chaudes et colorées, le cœur de l’harmonie.'} },
+    { i:'fa-bolt-lightning', t:{zh:'不協和音程', en:'Dissonance', fr:'Dissonance'}, tag:{zh:'聽起來想移動', en:'Sounds like it must move', fr:'Appelle un mouvement'},
+      p:{zh:'二度、七度與三全音帶有張力。不協和不是錯，而是推動音樂前進的力量，關鍵是它之後往哪裡解決。', en:'Seconds, sevenths and the tritone carry tension. Dissonance is not a mistake but the engine of motion: what matters is where it resolves.', fr:'Secondes, septièmes et triton portent une tension. La dissonance n’est pas une faute mais le moteur du mouvement : tout dépend de sa résolution.'} },
+    { i:'fa-rotate', t:{zh:'轉位', en:'Inversion', fr:'Renversement'}, tag:{zh:'加起來等於九', en:'Numbers add up to nine', fr:'La somme fait neuf'},
+      p:{zh:'把下面的音移到上面：三度變六度、二度變七度，大變小、小變大，完全仍是完全。C–E 大三度轉位成 E–C 小六度。', en:'Move the lower note up an octave: thirds become sixths, seconds become sevenths, major becomes minor and vice versa, perfect stays perfect. C–E (M3) inverts to E–C (m6).', fr:'Montez la note grave d’une octave : tierce → sixte, seconde → septième, majeur ↔ mineur, juste reste juste. Do–mi (3ce M) devient mi–do (6te m).'} },
+  ]},
+]},
+
+/* ── 7. Chords ── */
+{ id:'chords', i:'fa-layer-group', c:C7,
+  nav:{zh:'和弦', en:'Chords', fr:'Accords'},
+  eyebrow:{zh:'第七章', en:'Chapter 7', fr:'Chapitre 7'},
+  h2:{zh:'和弦：三度的堆疊', en:'Chords: stacks of thirds', fr:'Les accords : des tierces empilées'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'三個或以上的音同時響起就是<strong class="text-white">和弦</strong>。西方和聲的基本單位是<strong class="text-white">三和弦</strong>：從<strong class="text-white">根音</strong>往上疊一個三度得到<strong class="text-white">三音</strong>，再疊一個三度得到<strong class="text-white">五音</strong>。兩個三度是大是小，決定了和弦的性質。',
+    en:'Three or more notes sounding together make a <strong class="text-white">chord</strong>. The building block of Western harmony is the <strong class="text-white">triad</strong>: from the <strong class="text-white">root</strong>, stack a third to get the <strong class="text-white">third</strong>, then another to get the <strong class="text-white">fifth</strong>. Whether each third is major or minor decides the chord’s quality.',
+    fr:'Trois notes ou plus jouées ensemble forment un <strong class="text-white">accord</strong>. La brique de base de l’harmonie occidentale est l’<strong class="text-white">accord de trois sons</strong> : sur la <strong class="text-white">fondamentale</strong>, on empile une tierce pour obtenir la <strong class="text-white">tierce</strong>, puis une autre pour la <strong class="text-white">quinte</strong>. La nature de chaque tierce décide de la couleur de l’accord.'} },
+  { type:'dia', k:'triads' },
+  { type:'h3', t:{zh:'七和弦', en:'Seventh chords', fr:'Les accords de septième'} },
+  { type:'table', head:[{zh:'名稱', en:'Name', fr:'Nom'}, {zh:'符號（以 C 為根音）', en:'Symbol (on C)', fr:'Symbole (sur do)'}, {zh:'組成', en:'Built from', fr:'Composition'}, {zh:'聽感與用途', en:'Sound and use', fr:'Couleur et usage'}], rows:[
+    [{zh:'屬七和弦', en:'Dominant seventh', fr:'Septième de dominante'}, 'C7', {zh:'大三和弦＋小七度', en:'Major triad + minor 7th', fr:'Accord majeur + 7e mineure'}, {zh:'強烈想解決到主和弦；藍調的基本和弦', en:'Pulls hard to the tonic; the basic blues chord', fr:'Appelle fortement la tonique ; l’accord de base du blues'}],
+    [{zh:'大七和弦', en:'Major seventh', fr:'Septième majeure'}, 'Cmaj7', {zh:'大三和弦＋大七度', en:'Major triad + major 7th', fr:'Accord majeur + 7e majeure'}, {zh:'柔和、都會、爵士與 Bossa Nova', en:'Soft, urbane; jazz and bossa nova', fr:'Doux, urbain ; jazz et bossa nova'}],
+    [{zh:'小七和弦', en:'Minor seventh', fr:'Septième mineure'}, 'Cm7', {zh:'小三和弦＋小七度', en:'Minor triad + minor 7th', fr:'Accord mineur + 7e mineure'}, {zh:'溫潤、放鬆，ii–V–I 的 ii', en:'Mellow, relaxed; the ii of ii–V–I', fr:'Moelleux, détendu ; le ii du ii–V–I'}],
+    [{zh:'半減七和弦', en:'Half-diminished', fr:'Semi-diminué'}, 'Cø7 / Cm7♭5', {zh:'減三和弦＋小七度', en:'Diminished triad + minor 7th', fr:'Accord diminué + 7e mineure'}, {zh:'小調裡的 ii，帶不安', en:'The ii in minor keys; uneasy', fr:'Le ii en mineur ; inquiet'}],
+    [{zh:'減七和弦', en:'Diminished seventh', fr:'Septième diminuée'}, 'C°7', {zh:'全由小三度疊成', en:'All minor thirds', fr:'Uniquement des tierces mineures'}, {zh:'戲劇性懸疑，默片配樂的招牌', en:'Dramatic suspense; the silent-film villain chord', fr:'Suspense dramatique ; l’accord du méchant au cinéma muet'}],
+  ]},
+  { type:'cards', cols:3, items:[
+    { i:'fa-arrow-down-up-across-line', t:{zh:'轉位', en:'Inversions', fr:'Renversements'}, tag:{zh:'哪個音在最低', en:'Which note is lowest', fr:'La note la plus grave'},
+      p:{zh:'根音在低音是<strong class="text-white">原位</strong>；三音在低音是<strong class="text-white">第一轉位</strong>（C/E）；五音在低音是<strong class="text-white">第二轉位</strong>（C/G）。轉位讓低音線更流暢。', en:'Root in the bass is <strong class="text-white">root position</strong>; third in the bass is <strong class="text-white">first inversion</strong> (C/E); fifth in the bass is <strong class="text-white">second inversion</strong> (C/G). Inversions make bass lines smoother.', fr:'Fondamentale à la basse : <strong class="text-white">état fondamental</strong> ; tierce à la basse : <strong class="text-white">premier renversement</strong> (C/E) ; quinte à la basse : <strong class="text-white">second renversement</strong> (C/G). Les renversements fluidifient la basse.'} },
+    { i:'fa-guitar', t:{zh:'和弦代號', en:'Chord symbols', fr:'Chiffrage anglo-saxon'}, tag:{zh:'流行與爵士用', en:'Used in pop and jazz', fr:'Pop et jazz'},
+      p:{zh:'大寫字母是大三和弦（C），加 m 是小三和弦（Cm），加 7 是屬七（C7），sus4 是把三音換成四音，add9 是加上九度。斜線後面是低音。', en:'A capital letter is a major triad (C), m makes it minor (Cm), 7 a dominant seventh (C7), sus4 replaces the third with a fourth, add9 adds a ninth. After a slash comes the bass note.', fr:'Une majuscule = accord majeur (C), m = mineur (Cm), 7 = septième de dominante (C7), sus4 remplace la tierce par la quarte, add9 ajoute la neuvième. Après la barre oblique : la basse.'} },
+    { i:'fa-list-ol', t:{zh:'羅馬數字級數', en:'Roman numerals', fr:'Chiffres romains'}, tag:{zh:'和弦在調中的位置', en:'A chord’s place in the key', fr:'La place de l’accord dans le ton'},
+      p:{zh:'用 I 到 VII 標示和弦建立在第幾級。大寫是大三和弦，小寫是小三和弦。這樣分析一首歌，換到任何調都適用。', en:'I to VII show which degree a chord is built on: upper case for major, lower case for minor. Analysed this way, a progression works in any key.', fr:'I à VII indiquent le degré sur lequel l’accord est bâti : majuscules pour majeur, minuscules pour mineur. Ainsi analysé, un enchaînement vaut dans tous les tons.'} },
+  ]},
+  { type:'h3', t:{zh:'C 大調的七個順階和弦', en:'The seven diatonic chords of C major', fr:'Les sept accords diatoniques de do majeur'} },
+  { type:'table', head:[{zh:'級數', en:'Degree', fr:'Degré'}, {zh:'和弦', en:'Chord', fr:'Accord'}, {zh:'性質', en:'Quality', fr:'Nature'}, {zh:'功能', en:'Function', fr:'Fonction'}], rows:[
+    ['I', 'C', {zh:'大', en:'Major', fr:'Majeur'}, {zh:'主（T）：穩定、家', en:'Tonic (T): stable, home', fr:'Tonique (T) : stable, maison'}],
+    ['ii', 'Dm', {zh:'小', en:'Minor', fr:'Mineur'}, {zh:'下屬（S）：離開', en:'Subdominant (S): departure', fr:'Sous-dominante (S) : départ'}],
+    ['iii', 'Em', {zh:'小', en:'Minor', fr:'Mineur'}, {zh:'主（T）的代理', en:'Tonic substitute', fr:'Substitut de tonique'}],
+    ['IV', 'F', {zh:'大', en:'Major', fr:'Majeur'}, {zh:'下屬（S）：離開', en:'Subdominant (S): departure', fr:'Sous-dominante (S) : départ'}],
+    ['V', 'G', {zh:'大', en:'Major', fr:'Majeur'}, {zh:'屬（D）：張力，想回家', en:'Dominant (D): tension, wants home', fr:'Dominante (D) : tension, veut rentrer'}],
+    ['vi', 'Am', {zh:'小', en:'Minor', fr:'Mineur'}, {zh:'主（T）的代理，關係小調', en:'Tonic substitute; relative minor', fr:'Substitut de tonique ; relatif mineur'}],
+    ['vii°', 'B°', {zh:'減', en:'Diminished', fr:'Diminué'}, {zh:'屬（D）的代理', en:'Dominant substitute', fr:'Substitut de dominante'}],
+  ]},
+]},
+
+/* ── 8. Harmony ── */
+{ id:'harmony', i:'fa-diagram-project', c:C8,
+  nav:{zh:'和聲進行', en:'Progressions', fr:'Enchaînements'},
+  eyebrow:{zh:'第八章', en:'Chapter 8', fr:'Chapitre 8'},
+  h2:{zh:'和聲進行與終止式', en:'Progressions and cadences', fr:'Enchaînements et cadences'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'和弦會依功能循環：<strong class="text-white">主（T）→ 下屬（S）→ 屬（D）→ 主（T）</strong>，也就是「在家 → 出門 → 想回家 → 回家」。幾乎所有調性音樂，從巴哈的聖詠到今天的流行歌，都是這個循環的變化。樂句結尾的和弦組合叫<strong class="text-white">終止式</strong>，像標點符號一樣告訴聽者「說完了」或「還沒完」。',
+    en:'Chords cycle by function: <strong class="text-white">Tonic (T) → Subdominant (S) → Dominant (D) → Tonic (T)</strong>, or “at home → set out → long for home → arrive”. Almost all tonal music, from Bach chorales to today’s pop, is a variation on this cycle. The chords that end a phrase form a <strong class="text-white">cadence</strong>, a kind of punctuation that says “full stop” or “to be continued”.',
+    fr:'Les accords tournent selon leur fonction : <strong class="text-white">Tonique (T) → Sous-dominante (S) → Dominante (D) → Tonique (T)</strong>, soit « à la maison → départ → envie de rentrer → retour ». Presque toute la musique tonale, des chorals de Bach à la pop actuelle, varie ce cycle. Les accords qui terminent une phrase forment une <strong class="text-white">cadence</strong>, une ponctuation qui dit « point final » ou « à suivre ».'} },
+  { type:'cards', cols:4, items:[
+    { i:'fa-circle-stop', t:{zh:'正格終止', en:'Authentic cadence', fr:'Cadence parfaite'}, tag:{zh:'V → I', en:'V → I', fr:'V → I'},
+      p:{zh:'最完整的結束，像句號。屬和弦的導音上升到主音，張力完全釋放。', en:'The most complete ending, a full stop. The leading tone of V rises to the tonic and the tension is fully released.', fr:'La conclusion la plus complète, un point final. La sensible de V monte à la tonique, la tension se relâche entièrement.'} },
+    { i:'fa-church', t:{zh:'變格終止', en:'Plagal cadence', fr:'Cadence plagale'}, tag:{zh:'IV → I', en:'IV → I', fr:'IV → I'},
+      p:{zh:'溫和的結束，聖詩結尾的「阿們」就是它，所以又叫阿們終止。', en:'A gentle ending: the “Amen” at the end of a hymn, hence its nickname, the Amen cadence.', fr:'Une fin douce : l’« Amen » des cantiques, d’où son surnom de cadence amen.'} },
+    { i:'fa-circle-pause', t:{zh:'半終止', en:'Half cadence', fr:'Demi-cadence'}, tag:{zh:'任何和弦 → V', en:'Any chord → V', fr:'Tout accord → V'},
+      p:{zh:'停在屬和弦上，像逗號或問號，期待下一句回答。', en:'Stops on the dominant, like a comma or a question mark waiting for the answer.', fr:'S’arrête sur la dominante, comme une virgule ou un point d’interrogation qui attend la réponse.'} },
+    { i:'fa-masks-theater', t:{zh:'假終止', en:'Deceptive cadence', fr:'Cadence rompue'}, tag:{zh:'V → vi', en:'V → vi', fr:'V → vi'},
+      p:{zh:'聽眾預期回到 I，卻落在 vi，製造意外與延長。電影配樂與流行歌用來拖延高潮。', en:'The ear expects I but lands on vi: a surprise that extends the music. Film scores and pop use it to delay the climax.', fr:'L’oreille attend I et tombe sur vi : une surprise qui prolonge le discours. Musiques de film et pop l’utilisent pour retarder le sommet.'} },
+  ]},
+  { type:'h3', t:{zh:'常見的和弦進行', en:'Common progressions', fr:'Enchaînements courants'} },
+  { type:'table', head:[{zh:'進行', en:'Progression', fr:'Enchaînement'}, {zh:'C 大調', en:'In C', fr:'En do'}, {zh:'哪裡聽得到', en:'Where you hear it', fr:'Où l’entendre'}], rows:[
+    ['I – V – vi – IV', 'C – G – Am – F', {zh:'無數當代流行歌的副歌，被稱為「四和弦」', en:'Countless modern pop choruses: the “four-chord song”', fr:'D’innombrables refrains pop : la « chanson à quatre accords »'}],
+    ['I – vi – IV – V', 'C – Am – F – G', {zh:'1950 年代的抒情與嘟哇調，又稱「50 年代進行」', en:'1950s ballads and doo-wop: the “fifties progression”', fr:'Ballades et doo-wop des années 1950'}],
+    ['I – V – vi – iii – IV – I – IV – V', 'C – G – Am – Em – F – C – F – G', {zh:'帕海貝爾〈D 大調卡農〉的低音線，被大量流行歌借用', en:'The bass line of Pachelbel’s Canon in D, borrowed by many pop songs', fr:'La basse du Canon de Pachelbel, empruntée par de nombreuses chansons'}],
+    ['ii – V – I', 'Dm7 – G7 – Cmaj7', {zh:'爵士標準曲的基本句型', en:'The basic sentence of jazz standards', fr:'La phrase de base des standards de jazz'}],
+    [{zh:'十二小節藍調', en:'12-bar blues', fr:'Blues en 12 mesures'}, 'C7×4 – F7×2 – C7×2 – G7 – F7 – C7 – G7', {zh:'藍調、早期搖滾、搖擺樂', en:'Blues, early rock ’n’ roll, swing', fr:'Blues, premier rock ’n’ roll, swing'}],
+    ['vi – IV – I – V', 'Am – F – C – G', {zh:'把四和弦從小調起頭，聽起來更感傷', en:'The four chords starting in minor, for a more poignant feel', fr:'Les quatre accords commencés en mineur, plus poignants'}],
+  ]},
+  { type:'note', p:{
+    zh:'練習方法：挑一首喜歡的歌，找出它的主音，再用羅馬數字寫下和弦。你會發現很多歌的骨架一樣，差別在旋律、節奏與編曲。古典和聲另有<strong class="text-white">聲部進行</strong>的規則（例如避免平行五度與八度），讓每個聲部都像獨立的旋律，那是和聲學課程的下一步。',
+    en:'Practice: pick a song you like, find its tonic and write its chords in Roman numerals. You will find many songs share the same skeleton; they differ in melody, rhythm and arrangement. Classical harmony adds rules of <strong class="text-white">voice leading</strong> (avoiding parallel fifths and octaves, for instance) so that each part is its own melody: that is the next step in a harmony course.',
+    fr:'Exercice : choisissez une chanson, trouvez sa tonique et notez ses accords en chiffres romains. Beaucoup de chansons partagent le même squelette ; elles diffèrent par la mélodie, le rythme et l’arrangement. L’harmonie classique ajoute les règles de <strong class="text-white">conduite des voix</strong> (éviter quintes et octaves parallèles, par exemple) pour que chaque partie soit une mélodie : c’est l’étape suivante d’un cours d’harmonie.'} },
+]},
+
+/* ── 9. Expression ── */
+{ id:'expression', i:'fa-sliders', c:C1,
+  nav:{zh:'表情記號', en:'Expression', fr:'Expression'},
+  eyebrow:{zh:'第九章', en:'Chapter 9', fr:'Chapitre 9'},
+  h2:{zh:'速度、力度與演奏記號', en:'Tempo, dynamics and performance marks', fr:'Tempo, nuances et indications de jeu'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'樂譜上的術語大多是義大利文，因為十七、十八世紀的義大利是歐洲音樂的中心。速度用 <strong class="text-white">BPM</strong>（每分鐘拍數）精確標示，但術語同時傳達性格：Allegro 不只是「快」，原意是「愉快」。',
+    en:'Most score terms are Italian, because Italy was the centre of European music in the seventeenth and eighteenth centuries. Tempo can be given exactly in <strong class="text-white">BPM</strong> (beats per minute), but the words also carry character: Allegro means not just “fast” but originally “cheerful”.',
+    fr:'La plupart des termes sont italiens, car l’Italie était le centre de la musique européenne aux XVIIe et XVIIIe siècles. Le tempo se donne précisément en <strong class="text-white">BPM</strong> (battements par minute), mais les mots portent aussi un caractère : Allegro ne signifie pas seulement « vite » mais, à l’origine, « joyeux ».'} },
+  { type:'table', head:[{zh:'術語', en:'Term', fr:'Terme'}, {zh:'約略速度', en:'Approx. BPM', fr:'BPM approx.'}, {zh:'意思', en:'Meaning', fr:'Sens'}], rows:[
+    ['Grave', '25–45', {zh:'沉重、莊嚴，極慢', en:'Heavy, solemn, very slow', fr:'Grave, solennel, très lent'}],
+    ['Largo', '40–60', {zh:'寬廣地，很慢', en:'Broadly, very slow', fr:'Large, très lent'}],
+    ['Adagio', '55–75', {zh:'從容地，慢', en:'At ease, slow', fr:'À l’aise, lent'}],
+    ['Andante', '75–105', {zh:'行走的速度', en:'At a walking pace', fr:'Allant, au pas'}],
+    ['Moderato', '105–120', {zh:'中速', en:'Moderate', fr:'Modéré'}],
+    ['Allegro', '120–155', {zh:'快而愉快', en:'Fast and bright', fr:'Rapide et joyeux'}],
+    ['Vivace', '155–175', {zh:'活潑地', en:'Lively', fr:'Vif'}],
+    ['Presto', '170–200', {zh:'急板，非常快', en:'Very fast', fr:'Très rapide'}],
+    ['ritardando / accelerando', '—', {zh:'漸慢／漸快', en:'Slowing down / speeding up', fr:'En ralentissant / en accélérant'}],
+    ['rubato', '—', {zh:'自由伸縮速度，蕭邦作品常見', en:'Flexible tempo, typical of Chopin', fr:'Tempo flexible, typique de Chopin'}],
+  ]},
+  { type:'cards', cols:4, items:[
+    { i:'fa-volume-low', t:{zh:'力度', en:'Dynamics', fr:'Nuances'}, tag:{zh:'pp p mp mf f ff', en:'pp p mp mf f ff', fr:'pp p mp mf f ff'},
+      p:{zh:'p（piano）弱、f（forte）強，m（mezzo）是「中」。cresc. 或 &lt; 是漸強，dim. 或 &gt; 是漸弱。鋼琴的全名 pianoforte 就是「能弱能強」。', en:'p (piano) is soft, f (forte) loud, m (mezzo) means “moderately”. cresc. or &lt; grows louder, dim. or &gt; softer. The piano’s full name, pianoforte, means “soft-loud”.', fr:'p (piano) doux, f (forte) fort, m (mezzo) « moyennement ». cresc. ou &lt; : de plus en plus fort ; dim. ou &gt; : de moins en moins. Le nom complet du piano, pianoforte, signifie « doux-fort ».'} },
+    { i:'fa-grip-lines', t:{zh:'奏法', en:'Articulation', fr:'Articulation'}, tag:{zh:'每個音怎麼發', en:'How each note speaks', fr:'Comment chaque note parle'},
+      p:{zh:'音符上加點是<strong class="text-white">斷奏</strong>（短而分開），弧線是<strong class="text-white">圓滑奏</strong>（連貫），&gt; 是重音，橫線是保持音（飽滿的長度）。', en:'A dot means <strong class="text-white">staccato</strong> (short, detached), a curve <strong class="text-white">legato</strong> (connected), &gt; an accent, a short line tenuto (full length).', fr:'Un point : <strong class="text-white">staccato</strong> (court, détaché) ; une courbe : <strong class="text-white">legato</strong> (lié) ; &gt; : accent ; un trait : tenuto (pleine valeur).'} },
+    { i:'fa-repeat', t:{zh:'反覆記號', en:'Repeats and road signs', fr:'Reprises et renvois'}, tag:{zh:'𝄆 𝄇 D.C. D.S.', en:'𝄆 𝄇 D.C. D.S.', fr:'𝄆 𝄇 D.C. D.S.'},
+      p:{zh:'反覆小節線之間要彈兩次；D.C. 是從頭，D.S. 是從記號 𝄋，Fine 是結束，To Coda 跳到尾奏 𝄌。', en:'Play twice between repeat bars; D.C. means from the beginning, D.S. from the sign 𝄋, Fine is the end, To Coda jumps to the coda 𝄌.', fr:'Jouez deux fois entre les barres de reprise ; D.C. = depuis le début, D.S. = depuis le signe 𝄋, Fine = fin, To Coda = saut à la coda 𝄌.'} },
+    { i:'fa-hourglass-half', t:{zh:'延長記號', en:'Fermata', fr:'Point d’orgue'}, tag:{zh:'𝄐', en:'𝄐', fr:'𝄐'},
+      p:{zh:'「鳥眼」記號：這個音或休止由演奏者或指揮決定延長多久，常出現在樂曲結尾或協奏曲的華彩前。', en:'The “bird’s eye”: hold this note or rest as long as the performer or conductor chooses, often at the end or before a concerto cadenza.', fr:'L’« œil d’oiseau » : la note ou le silence est tenu au gré de l’interprète ou du chef, souvent à la fin ou avant la cadence d’un concerto.'} },
+  ]},
+]},
+
+/* ── 10. Form & next steps ── */
+{ id:'form', i:'fa-shapes', c:C2,
+  nav:{zh:'曲式', en:'Form', fr:'Formes'},
+  eyebrow:{zh:'第十章', en:'Chapter 10', fr:'Chapitre 10'},
+  h2:{zh:'曲式與學習路線', en:'Musical form and where to go next', fr:'Les formes et la suite du parcours'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'<strong class="text-white">曲式</strong>是一首曲子的大結構：哪些段落重複、哪些對比、什麼時候回來。用字母標記段落，相同的段落用同一個字母。聽音樂時試著標出 A、B，你會更容易記住整首曲子，也更能感受到「回來了」的滿足。',
+    en:'<strong class="text-white">Form</strong> is a piece’s large-scale structure: which sections repeat, which contrast, and when material returns. Sections are labelled with letters, the same letter for the same music. Try marking A and B as you listen: the whole piece becomes easier to remember, and the return more satisfying.',
+    fr:'La <strong class="text-white">forme</strong> est l’architecture d’une œuvre : ce qui se répète, ce qui contraste, ce qui revient. On désigne les sections par des lettres, la même lettre pour la même musique. Notez A et B en écoutant : l’œuvre devient plus facile à retenir, et le retour plus savoureux.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-a', t:{zh:'二段式 AB', en:'Binary AB', fr:'Forme binaire AB'}, tag:{zh:'巴洛克舞曲', en:'Baroque dances', fr:'Danses baroques'},
+      p:{zh:'A 從主調走到屬調，B 從屬調走回主調，兩段常各自反覆。', en:'A moves from tonic to dominant, B returns home; each half is usually repeated.', fr:'A va de la tonique à la dominante, B revient ; chaque moitié est souvent reprise.'} },
+    { i:'fa-b', t:{zh:'三段式 ABA', en:'Ternary ABA', fr:'Forme ternaire ABA'}, tag:{zh:'小步舞曲與三重奏、詠嘆調', en:'Minuet and trio, arias', fr:'Menuet et trio, arias'},
+      p:{zh:'呈示、對比、再現。中段常轉調或換性格，A 回來時帶來歸屬感。', en:'Statement, contrast, return. The middle often changes key or mood, and the return of A feels like coming home.', fr:'Exposition, contraste, retour. Le milieu change souvent de ton ou de caractère ; le retour de A sonne comme un retour au foyer.'} },
+    { i:'fa-rotate-right', t:{zh:'迴旋曲 ABACA', en:'Rondo ABACA', fr:'Rondo ABACA'}, tag:{zh:'協奏曲與奏鳴曲的終樂章', en:'Finales of concertos and sonatas', fr:'Finales de concertos et sonates'},
+      p:{zh:'主題 A 一再回來，中間穿插不同的插段，輕快易記。', en:'The theme A keeps returning between contrasting episodes: light and catchy.', fr:'Le refrain A revient entre des couplets contrastés : léger et entraînant.'} },
+    { i:'fa-shuffle', t:{zh:'主題與變奏', en:'Theme and variations', fr:'Thème et variations'}, tag:{zh:'A A′ A″ A‴', en:'A A′ A″ A‴', fr:'A A′ A″ A‴'},
+      p:{zh:'先呈現簡單主題，再改變節奏、和聲、調性或織度，一次次重新包裝。莫札特〈小星星變奏曲〉是經典入門。', en:'A simple theme, then reworked again and again in rhythm, harmony, key or texture. Mozart’s variations on “Ah vous dirai-je, maman” (“Twinkle, Twinkle”) are the classic introduction.', fr:'Un thème simple, puis réinventé encore et encore par le rythme, l’harmonie, le ton ou la texture. Les variations de Mozart sur « Ah ! vous dirai-je, maman » sont l’initiation classique.'} },
+    { i:'fa-book-open', t:{zh:'奏鳴曲式', en:'Sonata form', fr:'Forme sonate'}, tag:{zh:'呈示部、發展部、再現部', en:'Exposition, development, recapitulation', fr:'Exposition, développement, réexposition'},
+      p:{zh:'古典時期交響曲第一樂章的骨架。呈示部提出兩個不同調的主題，發展部拆解它們並四處轉調，再現部把兩個主題都帶回主調。', en:'The backbone of Classical first movements. The exposition presents two themes in different keys, the development breaks them apart through many keys, the recapitulation brings both back in the home key.', fr:'L’ossature des premiers mouvements classiques. L’exposition présente deux thèmes dans deux tons, le développement les morcelle à travers les tonalités, la réexposition les ramène tous deux au ton principal.'} },
+    { i:'fa-microphone', t:{zh:'主歌副歌', en:'Verse–chorus', fr:'Couplet–refrain'}, tag:{zh:'流行歌曲', en:'Pop songs', fr:'Chansons pop'},
+      p:{zh:'前奏、主歌、導歌、副歌、主歌、副歌、橋段、副歌、尾奏。副歌承載歌名與記憶點，橋段提供一次新的對比。', en:'Intro, verse, pre-chorus, chorus, verse, chorus, bridge, chorus, outro. The chorus carries the title and the hook; the bridge brings one fresh contrast.', fr:'Intro, couplet, pré-refrain, refrain, couplet, refrain, pont, refrain, outro. Le refrain porte le titre et l’accroche ; le pont apporte un contraste neuf.'} },
+  ]},
+  { type:'h3', t:{zh:'建議的學習順序', en:'A suggested learning path', fr:'Un parcours conseillé'} },
+  { type:'steps', items:[
+    { t:{zh:'第一到二週：音名與鍵盤', en:'Weeks 1–2: note names and the keyboard', fr:'Semaines 1–2 : noms des notes et clavier'}, p:{zh:'在鍵盤（或手機鋼琴 App）上找出所有 C、F 與 G，說出任何一個黑鍵的兩個名字。', en:'Find every C, F and G on a keyboard (or a phone piano app) and name both spellings of any black key.', fr:'Trouvez tous les do, fa et sol sur un clavier (ou une application) et nommez les deux noms de chaque touche noire.'} },
+    { t:{zh:'第三到四週：讀譜與節奏', en:'Weeks 3–4: reading and rhythm', fr:'Semaines 3–4 : lecture et rythme'}, p:{zh:'用地標音讀高音與低音譜號，用節拍器數 4/4、3/4 與 6/8，邊拍手邊數。', en:'Read both clefs from landmark notes; with a metronome, clap and count in 4/4, 3/4 and 6/8.', fr:'Lisez les deux clés à partir des repères ; avec un métronome, frappez et comptez en 4/4, 3/4 et 6/8.'} },
+    { t:{zh:'第二個月：音階與調號', en:'Month 2: scales and key signatures', fr:'Mois 2 : gammes et armures'}, p:{zh:'從 C、G、F 開始，用「全全半全全全半」在鍵盤上推出每個大調，再對照五度圈驗證調號。', en:'Starting with C, G and F, build each major scale on the keyboard with W W H W W W H, then check the signature against the circle of fifths.', fr:'En commençant par do, sol et fa, construisez chaque gamme majeure avec T T ½ T T T ½, puis vérifiez l’armure sur le cycle des quintes.'} },
+    { t:{zh:'第三個月：音程與和弦', en:'Month 3: intervals and chords', fr:'Mois 3 : intervalles et accords'}, p:{zh:'用耳朵分辨大三度與小三度、完全五度；在每個大調裡彈出 I、IV、V、vi 四個和弦。', en:'Learn to hear major versus minor thirds and the perfect fifth; play I, IV, V and vi in every major key.', fr:'Apprenez à distinguer tierce majeure et mineure, et la quinte juste ; jouez I, IV, V et vi dans chaque ton majeur.'} },
+    { t:{zh:'之後：分析你喜歡的歌', en:'Then: analyse songs you love', fr:'Ensuite : analysez vos morceaux préférés'}, p:{zh:'把歌曲的和弦寫成級數、標出曲式。古典方向可以接著學和聲與對位，流行與爵士方向可以學延伸和弦與即興。', en:'Write a song’s chords as numerals and mark its form. For classical, go on to harmony and counterpoint; for pop and jazz, to extended chords and improvisation.', fr:'Notez les accords d’une chanson en chiffres et repérez sa forme. Côté classique, poursuivez avec l’harmonie et le contrepoint ; côté pop et jazz, avec les accords enrichis et l’improvisation.'} },
+    { t:{zh:'延伸閱讀', en:'Keep exploring', fr:'Pour aller plus loin'}, p:{zh:'這些規則是幾百年慢慢累積出來的：繼續閱讀「西洋音樂史」，看調性怎麼誕生、又怎麼在二十世紀被打破；彈古箏的話，回到「古箏」卷對照五聲音階的應用。', en:'These rules grew over centuries: read “Western Music History” to see how tonality was born and then broken in the twentieth century; guzheng players can return to the guzheng volume to see the pentatonic scale at work.', fr:'Ces règles se sont formées au fil des siècles : lisez « Histoire de la musique occidentale » pour voir la tonalité naître puis éclater au XXe siècle ; les joueurs de guzheng retrouveront la pentatonique dans le volume consacré à l’instrument.'} },
+  ]},
+]},
+]
+});
+</script>
+</body>
+</html>

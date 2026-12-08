@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西洋音樂史 | 從葛利果聖歌到極簡主義</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=Noto+Serif+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Nunito', 'Noto Serif TC', 'sans-serif'] } } } }
+</script>
+</head>
+<body>
+<script src="../assets/course-kit.js"></script>
+<script>
+/* ═══════════════════════════ Data ═══════════════════════════ */
+
+const P = [   // periods, conventional dates
+  { k:'med', a:500,  b:1400, c:'#94a3b8', n:{zh:'中世紀', en:'Medieval', fr:'Moyen Âge'} },
+  { k:'ren', a:1400, b:1600, c:'#34d399', n:{zh:'文藝復興', en:'Renaissance', fr:'Renaissance'} },
+  { k:'bar', a:1600, b:1750, c:'#fbbf24', n:{zh:'巴洛克', en:'Baroque', fr:'Baroque'} },
+  { k:'cla', a:1750, b:1820, c:'#38bdf8', n:{zh:'古典', en:'Classical', fr:'Classique'} },
+  { k:'rom', a:1820, b:1900, c:'#f472b6', n:{zh:'浪漫', en:'Romantic', fr:'Romantique'} },
+  { k:'mod', a:1900, b:2000, c:'#a78bfa', n:{zh:'二十世紀', en:'20th century', fr:'XXe siècle'} },
+];
+
+// composers who have died, for the lifespan chart (birth years approximate where marked c.)
+const LIVES = [
+  ['Monteverdi', 1567, 1643, 'bar'], ['Purcell', 1659, 1695, 'bar'], ['Vivaldi', 1678, 1741, 'bar'],
+  ['J. S. Bach', 1685, 1750, 'bar'], ['Handel', 1685, 1759, 'bar'], ['Haydn', 1732, 1809, 'cla'],
+  ['Mozart', 1756, 1791, 'cla'], ['Beethoven', 1770, 1827, 'cla'], ['Schubert', 1797, 1828, 'rom'],
+  ['Chopin', 1810, 1849, 'rom'], ['Liszt', 1811, 1886, 'rom'], ['Wagner', 1813, 1883, 'rom'],
+  ['Verdi', 1813, 1901, 'rom'], ['Brahms', 1833, 1897, 'rom'], ['Tchaikovsky', 1840, 1893, 'rom'],
+  ['Dvořák', 1841, 1904, 'rom'], ['Mahler', 1860, 1911, 'rom'], ['Debussy', 1862, 1918, 'mod'],
+  ['Schoenberg', 1874, 1951, 'mod'], ['Ravel', 1875, 1937, 'mod'], ['Stravinsky', 1882, 1971, 'mod'],
+  ['Shostakovich', 1906, 1975, 'mod'], ['Messiaen', 1908, 1992, 'mod'], ['Cage', 1912, 1992, 'mod'],
+];
+const colourOf = k => P.find(p => p.k === k).c;
+
+/* ═══════════════════════════ Diagrams ═══════════════════════════ */
+
+/* The six periods on one axis, AD 500–2000, scaled to their real length. */
+function diaEras() {
+  const L = {
+    title:{zh:'一千五百年的西洋音樂：各時期依實際年數比例繪製', en:'Fifteen centuries of Western music, each period drawn to scale', fr:'Quinze siècles de musique occidentale, chaque période à l’échelle'},
+    note:{zh:'分期是後人的約定，邊界前後都有數十年的過渡。', en:'Period boundaries are later conventions; each transition took decades.', fr:'Les découpages sont des conventions a posteriori ; chaque transition a duré des décennies.'},
+  };
+  const X0 = 20, X1 = 880, y0 = 500, y1 = 2000, sx = y => X0 + (y - y0) / (y1 - y0) * (X1 - X0);
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  P.forEach((p, i) => {
+    const a = sx(p.a), b = sx(p.b);
+    s += `<rect x="${a}" y="50" width="${b - a - 2}" height="46" rx="6" fill="${p.c}" opacity="0.85"/>`;
+    const lab = t(p.n), mid = (a + b) / 2, narrow = b - a < 90;
+    s += `<text x="${mid}" y="${narrow ? 120 + (i % 2) * 18 : 78}" text-anchor="middle" style="fill:${narrow ? p.c : '#0f172a'};font-size:13px;font-weight:900">${lab}</text>`;
+  });
+  for (let y = 500; y <= 2000; y += 100) {
+    s += `<line x1="${sx(y)}" y1="100" x2="${sx(y)}" y2="${y % 500 ? 104 : 108}" stroke="#64748b"/>`;
+    if (y % 500 === 0) s += `<text x="${sx(y)}" y="${172}" text-anchor="middle" class="sub">${y}</text>`;
+  }
+  s += `<text x="0" y="200" class="sub">${t(L.note)}</text>`;
+  return `<svg class="dg" viewBox="0 0 900 210" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* Lifespans of 24 composers, 1550–2000, coloured by period. */
+function diaLives() {
+  const L = { title:{zh:'作曲家生卒年：誰和誰是同時代人', en:'Composers’ lifespans: who overlapped with whom', fr:'Vies des compositeurs : qui était contemporain de qui'} };
+  const X0 = 130, X1 = 880, y0 = 1550, y1 = 2000, sx = y => X0 + (y - y0) / (y1 - y0) * (X1 - X0);
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  for (let y = 1550; y <= 2000; y += 50) {
+    s += `<line x1="${sx(y)}" y1="40" x2="${sx(y)}" y2="${48 + LIVES.length * 22}" class="grid"/>`;
+    s += `<text x="${sx(y)}" y="${66 + LIVES.length * 22}" text-anchor="middle" class="sub">${y}</text>`;
+  }
+  LIVES.forEach(([n, a, b, k], i) => {
+    const y = 46 + i * 22;
+    s += `<text x="${X0 - 8}" y="${y + 12}" text-anchor="end" class="val" style="font-size:12px">${n}</text>`;
+    s += `<rect x="${sx(a)}" y="${y + 2}" width="${sx(b) - sx(a)}" height="13" rx="6.5" fill="${colourOf(k)}" opacity="0.9"/>`;
+    s += `<text x="${sx(b) + 6}" y="${y + 13}" class="sub" style="font-size:11px">${a}–${b}</text>`;
+  });
+  return `<svg class="dg" viewBox="0 0 960 ${80 + LIVES.length * 22}" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* The orchestra grows: typical number of players. */
+function diaOrchestra() {
+  const L = {
+    title:{zh:'管弦樂團的擴張（典型人數，約略值）', en:'The growing orchestra (typical number of players, approximate)', fr:'L’orchestre s’agrandit (effectif typique, approximatif)'},
+    rows:[
+      [{zh:'巴洛克：巴哈在萊比錫', en:'Baroque: Bach in Leipzig', fr:'Baroque : Bach à Leipzig'}, 20, 'bar', {zh:'弦樂＋大鍵琴數字低音，少量雙簧管、小號', en:'Strings + harpsichord continuo, a few oboes, trumpets', fr:'Cordes + continuo au clavecin, quelques hautbois, trompettes'}],
+      [{zh:'古典：海頓的倫敦交響曲', en:'Classical: Haydn’s London symphonies', fr:'Classique : symphonies londoniennes de Haydn'}, 40, 'cla', {zh:'標準化的成對木管、法國號、小號、定音鼓', en:'Standard paired woodwinds, horns, trumpets, timpani', fr:'Bois par deux, cors, trompettes, timbales'}],
+      [{zh:'早期浪漫：白遼士《幻想交響曲》', en:'Early Romantic: Berlioz, Symphonie fantastique', fr:'Premier romantisme : Berlioz, Symphonie fantastique'}, 90, 'rom', {zh:'加入長號、低音號、豎琴、鐘', en:'Adds trombones, tubas, harps, bells', fr:'Ajoute trombones, tubas, harpes, cloches'}],
+      [{zh:'晚期浪漫：馬勒、理查．史特勞斯', en:'Late Romantic: Mahler, Richard Strauss', fr:'Romantisme tardif : Mahler, Richard Strauss'}, 110, 'rom', {zh:'八支法國號、龐大打擊樂組', en:'Eight horns, a huge percussion section', fr:'Huit cors, une percussion imposante'}],
+      [{zh:'今日的交響樂團', en:'A modern symphony orchestra', fr:'Un orchestre symphonique actuel'}, 90, 'mod', {zh:'依曲目增減，常駐約 80 到 100 人', en:'Varies with repertoire; about 80–100 regular players', fr:'Variable selon le répertoire ; 80 à 100 musiciens'}],
+    ],
+  };
+  const X0 = 370, S = 4;
+  let s = `<text x="0" y="22" class="lab">${t(L.title)}</text>`;
+  L.rows.forEach(([n, v, k, d], i) => {
+    const y = 48 + i * 56;
+    s += `<text x="0" y="${y + 16}" class="val">${t(n)}</text>`;
+    s += `<text x="0" y="${y + 35}" class="sub" style="font-size:11.5px">${t(d)}</text>`;
+    s += `<rect x="${X0}" y="${y + 2}" width="${v * S}" height="22" rx="6" fill="${colourOf(k)}" opacity="0.88"/>`;
+    s += `<text x="${X0 + v * S + 8}" y="${y + 18}" class="val">≈ ${v}</text>`;
+  });
+  return `<svg class="dg" viewBox="0 0 900 330" role="img" aria-label="${t(L.title)}">${s}</svg>`;
+}
+
+/* ═══════════════════════════ Content ═══════════════════════════ */
+const [C_MED, C_REN, C_BAR, C_CLA, C_ROM, C_MOD] = P.map(p => p.c);
+const L_ = (zh, en, fr) => ({zh, en, fr});
+
+CourseKit.start({
+icon:'fa-guitar', accent:'#f59e0b', accent2:'#f472b6', bg:'#0b0907',
+dia:{ eras: diaEras, lives: diaLives, orch: diaOrchestra },
+ui:{
+zh:{
+ 'doc.title':'西洋音樂史 | 從葛利果聖歌到極簡主義',
+ 'hdr.badge':'西洋音樂史','hdr.title':'西洋音樂史：從葛利果聖歌到極簡主義',
+ 'intro':'今天我們理所當然的東西，例如五線譜、大調與小調、交響樂團、鋼琴、在音樂廳買票聽音樂會，都是一千多年裡一步步發明出來的。這一卷依時間順序走過六個時期，介紹每個時期的聲音特色、關鍵作曲家、代表曲種，以及「先聽這幾首」的入門曲目。',
+ 'intro2':'每個時期都有三個問題：音樂在哪裡演出、為誰而寫？聲音的織度是單一旋律、多聲部交織，還是旋律加伴奏？作曲家打破了上一代的哪條規則？想先弄懂調性、和弦與奏鳴曲式這些名詞，可以搭配「樂理入門」一起讀。',
+ 'footer':'西洋藝術音樂史入門參考。分期年代採一般教科書的慣例，實際上各地發展不同步；作曲家生卒年以通行資料為準，部分中世紀與文藝復興作曲家的生年只是估計。曲目名稱以中文通行譯名並列原文。'
+},
+en:{
+ 'doc.title':'Western Music History: From Plainchant to Minimalism',
+ 'hdr.badge':'WESTERN MUSIC HISTORY','hdr.title':'Western music history: from plainchant to minimalism',
+ 'intro':'Much of what we take for granted, the staff, major and minor keys, the symphony orchestra, the piano, buying a ticket for a concert, was invented step by step over more than a thousand years. This volume walks through six periods in order: the sound of each, the key composers, the main genres and a short “start here” listening list.',
+ 'intro2':'Each period answers three questions. Where was music performed, and for whom? Is the texture a single melody, interwoven voices, or melody with accompaniment? Which rule of the previous generation did composers break? To understand terms such as tonality, chords and sonata form first, read it alongside “Music Theory”.',
+ 'footer':'An introductory history of Western art music. Period dates follow common textbook conventions; in practice regions changed at different speeds. Dates follow standard references; birth years of some medieval and Renaissance composers are estimates.'
+},
+fr:{
+ 'doc.title':'Histoire de la musique occidentale : du plain-chant au minimalisme',
+ 'hdr.badge':'HISTOIRE DE LA MUSIQUE','hdr.title':'Histoire de la musique occidentale : du plain-chant au minimalisme',
+ 'intro':'Une bonne part de ce qui nous semble évident, la portée, le majeur et le mineur, l’orchestre symphonique, le piano, le billet de concert, a été inventée pas à pas pendant plus de mille ans. Ce volume parcourt six périodes dans l’ordre : le son de chacune, les compositeurs clés, les genres principaux et une courte liste d’écoute « pour commencer ».',
+ 'intro2':'Chaque période répond à trois questions. Où jouait-on, et pour qui ? La texture est-elle une mélodie seule, des voix entrelacées ou une mélodie accompagnée ? Quelle règle de la génération précédente a-t-on enfreinte ? Pour maîtriser d’abord tonalité, accords et forme sonate, lisez en parallèle « Théorie musicale ».',
+ 'footer':'Une initiation à l’histoire de la musique savante occidentale. Les dates des périodes suivent les conventions des manuels ; dans les faits, les régions ont évolué à des rythmes différents. Les dates suivent les références usuelles ; certaines naissances médiévales et Renaissance sont estimées.'
+}},
+sections:[
+
+/* ── 0. Overview ── */
+{ id:'overview', i:'fa-timeline', c:'#f59e0b',
+  nav:{zh:'總覽', en:'Overview', fr:'Vue d’ensemble'},
+  eyebrow:{zh:'導論', en:'Introduction', fr:'Introduction'},
+  h2:{zh:'六個時期一覽', en:'Six periods at a glance', fr:'Six périodes en un coup d’œil'},
+  blocks:[
+  { type:'dia', k:'eras' },
+  { type:'table', head:[{zh:'時期', en:'Period', fr:'Période'}, {zh:'年代', en:'Dates', fr:'Dates'}, {zh:'聲音的特徵', en:'Signature sound', fr:'Son caractéristique'}, {zh:'關鍵發明', en:'Key invention', fr:'Invention clé'}], rows:[
+    [{zh:'中世紀', en:'Medieval', fr:'Moyen Âge'}, 'c. 500–1400', {zh:'單旋律聖歌，逐漸出現第二、第三聲部', en:'Single-line chant, then a second and third voice', fr:'Chant monodique, puis deuxième et troisième voix'}, {zh:'記譜法、五線譜的前身、唱名', en:'Notation, the staff’s ancestor, solmisation', fr:'Notation, ancêtre de la portée, solmisation'}],
+    [{zh:'文藝復興', en:'Renaissance', fr:'Renaissance'}, '1400–1600', {zh:'四到六個平等聲部的流暢對位', en:'Smooth counterpoint in four to six equal voices', fr:'Contrepoint fluide à quatre à six voix égales'}, {zh:'樂譜印刷', en:'Music printing', fr:'Impression musicale'}],
+    [{zh:'巴洛克', en:'Baroque', fr:'Baroque'}, '1600–1750', {zh:'數字低音、強烈對比、華麗裝飾', en:'Basso continuo, strong contrasts, ornament', fr:'Basse continue, contrastes forts, ornementation'}, {zh:'歌劇、大小調體系、協奏曲', en:'Opera, major–minor tonality, the concerto', fr:'Opéra, système tonal, concerto'}],
+    [{zh:'古典', en:'Classical', fr:'Classique'}, '1750–1820', {zh:'清晰對稱的樂句、旋律加伴奏', en:'Clear, balanced phrases; melody with accompaniment', fr:'Phrases claires et équilibrées ; mélodie accompagnée'}, {zh:'交響曲、弦樂四重奏、奏鳴曲式、鋼琴', en:'Symphony, string quartet, sonata form, piano', fr:'Symphonie, quatuor, forme sonate, piano'}],
+    [{zh:'浪漫', en:'Romantic', fr:'Romantique'}, '1820–1900', {zh:'個人情感、豐富半音和聲、龐大編制', en:'Personal emotion, rich chromatic harmony, huge forces', fr:'Émotion personnelle, harmonie chromatique, effectifs énormes'}, {zh:'交響詩、藝術歌曲、獨奏會、民族樂派', en:'Symphonic poem, Lied, solo recital, national schools', fr:'Poème symphonique, lied, récital, écoles nationales'}],
+    [{zh:'二十世紀', en:'20th century', fr:'XXe siècle'}, '1900–2000', {zh:'調性瓦解，風格百花齊放', en:'Tonality breaks apart; many styles at once', fr:'La tonalité éclate ; pluralité des styles'}, {zh:'無調性、十二音列、電子音樂、錄音', en:'Atonality, twelve-tone, electronic music, recording', fr:'Atonalité, dodécaphonisme, électronique, enregistrement'}],
+  ]},
+  { type:'dia', k:'lives' },
+]},
+
+/* ── 1. Medieval ── */
+{ id:'medieval', i:'fa-church', c:C_MED,
+  nav:{zh:'中世紀', en:'Medieval', fr:'Moyen Âge'},
+  eyebrow:{zh:'約 500–1400 年', en:'c. 500–1400', fr:'v. 500–1400'},
+  h2:{zh:'中世紀：從聖歌到複音', en:'The Middle Ages: from chant to polyphony', fr:'Le Moyen Âge : du chant à la polyphonie'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'中世紀音樂的中心是<strong class="text-white">教會</strong>。修士們每天唱誦拉丁文禮拜經文，這些沒有伴奏、只有一條旋律、節奏跟著歌詞自由流動的歌，稱為<strong class="text-white">葛利果聖歌</strong>（以教宗葛利果一世命名，但大多在他之後才整理成形）。為了讓遠方修道院唱得一樣，人們發明了<strong class="text-white">記譜法</strong>：先是畫在歌詞上方的符號（紐姆譜），後來加上線條標示音高，成為五線譜的祖先。',
+    en:'Medieval music centred on the <strong class="text-white">Church</strong>. Monks sang the Latin liturgy every day in unaccompanied, single-line melodies whose rhythm followed the words: <strong class="text-white">Gregorian chant</strong> (named after Pope Gregory I, though mostly codified after him). So that distant monasteries could sing the same melodies, <strong class="text-white">notation</strong> was invented: first signs above the words (neumes), then lines to fix pitch, the ancestor of the staff.',
+    fr:'La musique médiévale tourne autour de l’<strong class="text-white">Église</strong>. Chaque jour, les moines chantent la liturgie latine en mélodies sans accompagnement, à une seule voix, dont le rythme suit le texte : le <strong class="text-white">chant grégorien</strong> (du nom du pape Grégoire Ier, bien que fixé surtout après lui). Pour que des monastères éloignés chantent la même chose, on invente la <strong class="text-white">notation</strong> : d’abord des signes au-dessus du texte (neumes), puis des lignes pour fixer la hauteur, ancêtres de la portée.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-hand', t:{zh:'圭多．達雷佐', en:'Guido of Arezzo', fr:'Guido d’Arezzo'}, tag:{zh:'約 991–1033 年後・義大利', en:'c. 991–after 1033 · Italy', fr:'v. 991–après 1033 · Italie'},
+      p:{zh:'教學僧侶，推廣以線條定音高的記譜，並從聖約翰讚美詩〈Ut queant laxis〉每句的第一個音節取出 ut re mi fa sol la，成為唱名的起源。ut 後來在義大利改為 do，si 是更晚才加上的。', en:'A teaching monk who promoted staff lines for pitch and took ut re mi fa sol la from the first syllables of the hymn “Ut queant laxis”: the origin of solfège. Ut later became do in Italy, and si was added later still.', fr:'Moine pédagogue, il diffuse les lignes pour fixer la hauteur et tire ut ré mi fa sol la des premières syllabes de l’hymne « Ut queant laxis » : l’origine du solfège. Ut deviendra do en Italie, et si s’ajoutera plus tard.'} },
+    { i:'fa-feather', t:{zh:'賓根的希德格', en:'Hildegard of Bingen', fr:'Hildegarde de Bingen'}, tag:{zh:'1098–1179・德意志', en:'1098–1179 · Germany', fr:'1098–1179 · Allemagne'},
+      p:{zh:'修道院院長、神學家、博物學家，也是留下最多作品的中世紀作曲家之一。旋律音域寬廣、充滿狂喜。', en:'Abbess, theologian, naturalist, and one of the medieval composers with the most surviving works. Her melodies are wide-ranging and ecstatic.', fr:'Abbesse, théologienne, naturaliste, et l’une des compositrices médiévales dont il reste le plus d’œuvres. Ses mélodies sont amples et extatiques.'},
+      l:[L_('聆聽：《美德之律》Ordo Virtutum', 'Listen: Ordo Virtutum', 'À écouter : Ordo Virtutum')] },
+    { i:'fa-landmark-dome', t:{zh:'聖母院樂派', en:'Notre-Dame school', fr:'École de Notre-Dame'}, tag:{zh:'約 1160–1250・巴黎', en:'c. 1160–1250 · Paris', fr:'v. 1160–1250 · Paris'},
+      p:{zh:'雷奧寧與佩羅坦在新建的巴黎聖母院發展<strong class="text-white">奧加農</strong>：在聖歌拉長的音上，疊上更快、有節奏模式的聲部。佩羅坦已寫到四個聲部。', en:'Léonin and Pérotin, at the newly built Notre-Dame, developed <strong class="text-white">organum</strong>: faster, rhythmically patterned voices above long-held chant notes. Pérotin wrote for as many as four voices.', fr:'Léonin et Pérotin, à Notre-Dame alors en construction, développent l’<strong class="text-white">organum</strong> : des voix plus rapides et rythmées au-dessus des longues notes du chant. Pérotin écrit jusqu’à quatre voix.'},
+      l:[L_('聆聽：佩羅坦〈Viderunt omnes〉', 'Listen: Pérotin, Viderunt omnes', 'À écouter : Pérotin, Viderunt omnes')] },
+    { i:'fa-scroll', t:{zh:'新藝術', en:'Ars Nova', fr:'Ars nova'}, tag:{zh:'十四世紀・法國', en:'14th century · France', fr:'XIVe siècle · France'},
+      p:{zh:'約 1320 年的理論著作（歸於菲利普．德．維特里）提出新的節奏記譜，可以把音符分成二份或三份，節奏因此變得複雜細膩。', en:'A treatise of about 1320 (attributed to Philippe de Vitry) introduced notation that could divide notes into two or three, making rhythm far subtler.', fr:'Un traité vers 1320 (attribué à Philippe de Vitry) introduit une notation qui divise les valeurs en deux ou en trois : le rythme devient beaucoup plus subtil.'} },
+    { i:'fa-crown', t:{zh:'馬秀', en:'Guillaume de Machaut', fr:'Guillaume de Machaut'}, tag:{zh:'約 1300–1377・法國', en:'c. 1300–1377 · France', fr:'v. 1300–1377 · France'},
+      p:{zh:'詩人兼作曲家。《聖母彌撒》是已知最早由單一作曲家寫成的完整複音彌撒曲。', en:'Poet and composer. His Messe de Nostre Dame is the earliest known complete polyphonic Mass by a single composer.', fr:'Poète et compositeur. Sa Messe de Nostre Dame est la plus ancienne messe polyphonique complète connue d’un seul auteur.'},
+      l:[L_('聆聽：《聖母彌撒》', 'Listen: Messe de Nostre Dame', 'À écouter : Messe de Nostre Dame')] },
+    { i:'fa-guitar', t:{zh:'吟遊詩人', en:'Troubadours and trouvères', fr:'Troubadours et trouvères'}, tag:{zh:'十二到十三世紀・法國', en:'12th–13th c. · France', fr:'XIIe–XIIIe s. · France'},
+      p:{zh:'宮廷裡的世俗歌曲，用當地語言歌詠騎士之愛。南法稱 troubadour，北法稱 trouvère，德語區則有戀歌詩人。', en:'Secular court songs in the vernacular about courtly love: troubadours in the south of France, trouvères in the north, Minnesänger in German lands.', fr:'Chansons profanes de cour, en langue vernaculaire, sur l’amour courtois : troubadours au sud, trouvères au nord, Minnesänger dans l’espace germanique.'} },
+  ]},
+  { type:'note', p:{
+    zh:'聆聽重點：中世紀音樂聽起來「空」，是因為它偏愛完全四度、五度與八度，三度在當時被視為不協和。對照下一個時期，你會聽到三度慢慢成為和聲的主角。',
+    en:'What to listen for: medieval music sounds “open” because it favours perfect fourths, fifths and octaves; thirds were then treated as dissonant. Compare it with the next period and you will hear thirds gradually take over the harmony.',
+    fr:'À l’écoute : la musique médiévale sonne « creuse » car elle privilégie quartes, quintes et octaves justes ; la tierce était alors considérée comme dissonante. Comparez avec la période suivante : la tierce prend peu à peu le pouvoir.'} },
+]},
+
+/* ── 2. Renaissance ── */
+{ id:'renaissance', i:'fa-dove', c:C_REN,
+  nav:{zh:'文藝復興', en:'Renaissance', fr:'Renaissance'},
+  eyebrow:{zh:'1400–1600 年', en:'1400–1600', fr:'1400–1600'},
+  h2:{zh:'文藝復興：平衡流暢的多聲部', en:'The Renaissance: balanced, flowing polyphony', fr:'La Renaissance : une polyphonie équilibrée et fluide'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'文藝復興音樂的理想是<strong class="text-white">平衡與清晰</strong>。四到六個聲部地位平等，彼此<strong class="text-white">模仿</strong>，一個聲部唱出動機，其他聲部接著唱，形成連綿不斷的織度。三度與六度成為和聲的基礎，聲音變得溫暖飽滿。1501 年威尼斯的佩特魯奇出版了第一本活字印刷的複音樂譜，音樂從此能快速傳遍歐洲。',
+    en:'The Renaissance ideal was <strong class="text-white">balance and clarity</strong>. Four to six equal voices <strong class="text-white">imitate</strong> one another: one voice states a motif and the others take it up in turn, weaving a seamless texture. Thirds and sixths became the basis of harmony, and the sound grew warm and full. In 1501 Petrucci in Venice published the first book of polyphony printed from movable type, and music could now spread quickly across Europe.',
+    fr:'L’idéal de la Renaissance est <strong class="text-white">l’équilibre et la clarté</strong>. Quatre à six voix égales s’<strong class="text-white">imitent</strong> : l’une énonce un motif, les autres le reprennent tour à tour en un tissu continu. Tierces et sixtes deviennent la base de l’harmonie ; le son se fait chaud et plein. En 1501, Petrucci publie à Venise le premier recueil polyphonique imprimé en caractères mobiles : la musique circule désormais vite en Europe.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-music', t:{zh:'杜飛', en:'Guillaume Du Fay', fr:'Guillaume Du Fay'}, tag:{zh:'1397–1474・勃艮第樂派', en:'1397–1474 · Burgundian school', fr:'1397–1474 · École bourguignonne'},
+      p:{zh:'為佛羅倫斯大教堂圓頂落成（1436 年）寫下經文歌〈玫瑰新近開放〉，連接中世紀與文藝復興。', en:'Wrote the motet Nuper rosarum flores for the consecration of Florence Cathedral’s dome (1436), bridging medieval and Renaissance.', fr:'Écrit le motet Nuper rosarum flores pour la consécration du dôme de Florence (1436), entre Moyen Âge et Renaissance.'},
+      l:[L_('聆聽：〈Nuper rosarum flores〉', 'Listen: Nuper rosarum flores', 'À écouter : Nuper rosarum flores')] },
+    { i:'fa-star', t:{zh:'若斯坎．德普雷', en:'Josquin des Prez', fr:'Josquin des Prez'}, tag:{zh:'約 1450–1521・法蘭德斯樂派', en:'c. 1450–1521 · Franco-Flemish', fr:'v. 1450–1521 · Franco-flamand'},
+      p:{zh:'同代人眼中的第一大師。馬丁．路德說他是「音符的主人」，音符照他的意思走。', en:'Regarded by contemporaries as the greatest master. Luther said he was “master of the notes”: they did as he wished.', fr:'Considéré par ses contemporains comme le plus grand. Luther disait qu’il était « maître des notes » : elles faisaient ce qu’il voulait.'},
+      l:[L_('聆聽：〈Ave Maria… virgo serena〉', 'Listen: Ave Maria… virgo serena', 'À écouter : Ave Maria… virgo serena')] },
+    { i:'fa-church', t:{zh:'帕勒斯垂那', en:'Palestrina', fr:'Palestrina'}, tag:{zh:'約 1525–1594・羅馬', en:'c. 1525–1594 · Rome', fr:'v. 1525–1594 · Rome'},
+      p:{zh:'特倫托大公會議（1545–1563）要求宗教音樂的歌詞必須聽得清楚，帕勒斯垂那的清澈風格被後世奉為對位法的典範。', en:'The Council of Trent (1545–1563) demanded that sacred words be intelligible; Palestrina’s limpid style became the textbook model of counterpoint for centuries.', fr:'Le concile de Trente (1545–1563) exige que le texte sacré soit compréhensible ; le style limpide de Palestrina devient pour des siècles le modèle du contrepoint.'},
+      l:[L_('聆聽：《馬切魯斯教皇彌撒》', 'Listen: Missa Papae Marcelli', 'À écouter : Missa Papae Marcelli')] },
+    { i:'fa-crown', t:{zh:'塔利斯與伯德', en:'Tallis and Byrd', fr:'Tallis et Byrd'}, tag:{zh:'十六世紀・英格蘭', en:'16th century · England', fr:'XVIe siècle · Angleterre'},
+      p:{zh:'塔利斯的〈寄望於他〉為 40 個獨立聲部而寫，是複音音樂的奇觀；他的學生伯德在宗教改革的動盪中為天主教與英國國教都寫作。', en:'Tallis’s Spem in alium, for 40 independent voices, is a marvel of polyphony; his pupil Byrd wrote for both Catholic and Anglican rites through the Reformation’s upheavals.', fr:'Le Spem in alium de Tallis, à 40 voix réelles, est une merveille de polyphonie ; son élève Byrd écrit pour les rites catholique et anglican au fil des tumultes de la Réforme.'},
+      l:[L_('聆聽：塔利斯〈Spem in alium〉', 'Listen: Tallis, Spem in alium', 'À écouter : Tallis, Spem in alium')] },
+    { i:'fa-heart', t:{zh:'牧歌', en:'The madrigal', fr:'Le madrigal'}, tag:{zh:'義大利、英格蘭', en:'Italy, England', fr:'Italie, Angleterre'},
+      p:{zh:'用本地語言寫詩、多人無伴奏合唱的世俗歌曲。作曲家用音樂「畫」出歌詞：唱到「嘆息」就停頓，唱到「上升」旋律就往上。', en:'Secular part-songs setting vernacular poetry. Composers “painted” the words: a pause on “sigh”, a rising line on “ascend”.', fr:'Chansons profanes à plusieurs voix sur des poèmes en langue vernaculaire. Les compositeurs « peignent » les mots : un silence sur « soupir », une montée sur « s’élever ».'} },
+    { i:'fa-guitar', t:{zh:'器樂與舞曲', en:'Instruments and dances', fr:'Instruments et danses'}, tag:{zh:'魯特琴、維奧爾琴、直笛', en:'Lute, viols, recorders', fr:'Luth, violes, flûtes à bec'},
+      p:{zh:'器樂開始獨立，魯特琴是當時的「吉他」。舞曲常成對出現：慢的帕凡舞接快的加利亞德舞。', en:'Instrumental music gained independence; the lute was the guitar of its day. Dances came in pairs: a slow pavane followed by a quick galliard.', fr:'La musique instrumentale s’émancipe ; le luth est la guitare de l’époque. Les danses vont par paires : une pavane lente puis une gaillarde vive.'} },
+  ]},
+]},
+
+/* ── 3. Baroque ── */
+{ id:'baroque', i:'fa-crown', c:C_BAR,
+  nav:{zh:'巴洛克', en:'Baroque', fr:'Baroque'},
+  eyebrow:{zh:'1600–1750 年', en:'1600–1750', fr:'1600–1750'},
+  h2:{zh:'巴洛克：戲劇、對比與數字低音', en:'The Baroque: drama, contrast and the continuo', fr:'Le baroque : drame, contraste et basse continue'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'1600 年前後，佛羅倫斯的一群文人想復興古希臘戲劇，結果發明了<strong class="text-white">歌劇</strong>。新的風格不再是平等的聲部交織，而是一條突出的旋律加上<strong class="text-white">數字低音</strong>：大鍵琴或管風琴依低音線上的數字即興填出和弦，大提琴或低音管加強低音。和弦按功能前進，<strong class="text-white">大小調體系</strong>就在這個時期定型。巴洛克音樂充滿對比：獨奏對樂團、強對弱、快對慢，旋律上則有華麗的裝飾音。',
+    en:'Around 1600 a circle of Florentine scholars, trying to revive Greek drama, invented <strong class="text-white">opera</strong>. The new style was no longer equal interwoven voices but a prominent melody over a <strong class="text-white">basso continuo</strong>: a harpsichord or organ improvising chords from figures written over the bass line, reinforced by cello or bassoon. As chords moved by function, the <strong class="text-white">major–minor system</strong> took shape. Baroque music thrives on contrast, soloist against ensemble, loud against soft, fast against slow, and on lavish ornamentation.',
+    fr:'Vers 1600, un cercle de lettrés florentins, voulant ressusciter le théâtre grec, invente l’<strong class="text-white">opéra</strong>. Le nouveau style n’est plus un entrelacs de voix égales mais une mélodie mise en avant sur une <strong class="text-white">basse continue</strong> : un clavecin ou un orgue improvise les accords d’après des chiffres notés sur la basse, renforcée par un violoncelle ou un basson. Les accords s’enchaînant par fonctions, le <strong class="text-white">système majeur–mineur</strong> se fixe. Le baroque vit de contrastes, soliste contre ensemble, fort contre doux, vif contre lent, et d’ornements foisonnants.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-masks-theater', t:{zh:'蒙台威爾第', en:'Claudio Monteverdi', fr:'Claudio Monteverdi'}, tag:{zh:'1567–1643・義大利', en:'1567–1643 · Italy', fr:'1567–1643 · Italie'},
+      p:{zh:'跨越文藝復興與巴洛克。1607 年在曼托瓦首演的《奧菲歐》是第一部至今仍常演出的歌劇傑作。', en:'Straddles Renaissance and Baroque. L’Orfeo, premiered in Mantua in 1607, is the first operatic masterpiece still regularly staged.', fr:'À cheval sur Renaissance et baroque. L’Orfeo, créé à Mantoue en 1607, est le premier chef-d’œuvre lyrique encore régulièrement joué.'},
+      l:[L_('聆聽：《奧菲歐》序曲托卡塔', 'Listen: L’Orfeo, opening toccata', 'À écouter : L’Orfeo, toccata d’ouverture')] },
+    { i:'fa-sun', t:{zh:'韋瓦第', en:'Antonio Vivaldi', fr:'Antonio Vivaldi'}, tag:{zh:'1678–1741・威尼斯', en:'1678–1741 · Venice', fr:'1678–1741 · Venise'},
+      p:{zh:'「紅髮神父」，在威尼斯孤女院教音樂，寫了五百多首協奏曲，確立快、慢、快三樂章的協奏曲格式。', en:'The “Red Priest” taught at a Venetian orphanage for girls and wrote over five hundred concertos, fixing the fast–slow–fast three-movement plan.', fr:'Le « Prêtre roux » enseigne dans un orphelinat vénitien de jeunes filles et écrit plus de cinq cents concertos, fixant le plan vif–lent–vif.'},
+      l:[L_('聆聽：《四季》（1725 年出版）', 'Listen: The Four Seasons (published 1725)', 'À écouter : Les Quatre Saisons (publiées en 1725)')] },
+    { i:'fa-church', t:{zh:'約翰．塞巴斯蒂安．巴哈', en:'Johann Sebastian Bach', fr:'Jean-Sébastien Bach'}, tag:{zh:'1685–1750・德意志', en:'1685–1750 · Germany', fr:'1685–1750 · Allemagne'},
+      p:{zh:'萊比錫聖多馬教堂的樂長，每週為禮拜寫清唱劇。他把對位法推到極致，《平均律鋼琴曲集》走遍全部 24 個大小調。1750 年他去世，通常被當作巴洛克的結束。', en:'Cantor of St Thomas’s, Leipzig, writing a cantata for worship nearly every week. He took counterpoint to its summit; The Well-Tempered Clavier travels through all 24 major and minor keys. His death in 1750 conventionally ends the Baroque.', fr:'Cantor de Saint-Thomas à Leipzig, il écrit une cantate presque chaque semaine. Il porte le contrepoint à son sommet ; Le Clavier bien tempéré parcourt les 24 tonalités. Sa mort en 1750 clôt conventionnellement le baroque.'},
+      l:[L_('聆聽：《布蘭登堡協奏曲》第 3 號、《馬太受難曲》、G 弦之歌', 'Listen: Brandenburg Concerto No. 3, St Matthew Passion, “Air on the G String”', 'À écouter : Concerto brandebourgeois no 3, Passion selon saint Matthieu, « Air »')] },
+    { i:'fa-landmark', t:{zh:'韓德爾', en:'George Frideric Handel', fr:'Georg Friedrich Haendel'}, tag:{zh:'1685–1759・德意志與英國', en:'1685–1759 · Germany and England', fr:'1685–1759 · Allemagne et Angleterre'},
+      p:{zh:'與巴哈同年出生，卻走上國際路線：在倫敦寫義大利歌劇，後來轉向英文神劇。《彌賽亞》1742 年在都柏林首演。', en:'Born the same year as Bach but cosmopolitan: he wrote Italian opera in London, then turned to English oratorio. Messiah premiered in Dublin in 1742.', fr:'Né la même année que Bach mais cosmopolite : opéras italiens à Londres, puis oratorios anglais. Le Messie est créé à Dublin en 1742.'},
+      l:[L_('聆聽：《彌賽亞》哈利路亞大合唱、《水上音樂》', 'Listen: Messiah, Hallelujah chorus; Water Music', 'À écouter : Le Messie, « Hallelujah » ; Water Music')] },
+    { i:'fa-chess-king', t:{zh:'法國宮廷：呂利與拉摩', en:'French court: Lully and Rameau', fr:'La cour de France : Lully et Rameau'}, tag:{zh:'凡爾賽', en:'Versailles', fr:'Versailles'},
+      p:{zh:'呂利（1632–1687）為路易十四建立法國歌劇與芭蕾傳統；拉摩（1683–1764）寫下《和聲學》（1722），奠定和弦根音與功能的理論。', en:'Lully (1632–1687) founded French opera and ballet for Louis XIV; Rameau (1683–1764) wrote the Traité de l’harmonie (1722), laying the theory of chord roots and functions.', fr:'Lully (1632–1687) fonde la tragédie lyrique et le ballet pour Louis XIV ; Rameau (1683–1764) publie le Traité de l’harmonie (1722), base de la théorie des fondamentales.'},
+      l:[L_('聆聽：拉摩《殷勤的印度》', 'Listen: Rameau, Les Indes galantes', 'À écouter : Rameau, Les Indes galantes')] },
+    { i:'fa-feather', t:{zh:'普賽爾', en:'Henry Purcell', fr:'Henry Purcell'}, tag:{zh:'1659–1695・英格蘭', en:'1659–1695 · England', fr:'1659–1695 · Angleterre'},
+      p:{zh:'英國最偉大的巴洛克作曲家。歌劇《狄朵與埃涅阿斯》中狄朵的哀歌建立在不斷反覆的下行低音上。', en:'England’s greatest Baroque composer. Dido’s Lament in Dido and Aeneas unfolds over an endlessly repeated descending bass.', fr:'Le plus grand compositeur baroque anglais. La lamentation de Didon dans Didon et Énée se déploie sur une basse descendante obstinée.'},
+      l:[L_('聆聽：〈當我被埋入土中〉', 'Listen: “When I am laid in earth”', 'À écouter : « When I am laid in earth »')] },
+  ]},
+  { type:'table', head:[{zh:'巴洛克曲種', en:'Baroque genre', fr:'Genre baroque'}, {zh:'是什麼', en:'What it is', fr:'Définition'}], rows:[
+    [{zh:'歌劇', en:'Opera', fr:'Opéra'}, {zh:'有布景與服裝的戲劇，全部用唱的。宣敘調推動劇情，詠嘆調抒發情感。', en:'Staged drama entirely sung. Recitative moves the plot; arias express feeling.', fr:'Drame mis en scène entièrement chanté. Le récitatif fait avancer l’action, l’air exprime les sentiments.'}],
+    [{zh:'神劇', en:'Oratorio', fr:'Oratorio'}, {zh:'像歌劇但不演出，多為宗教題材，合唱份量重。', en:'Like opera but unstaged, usually sacred, with a large role for the chorus.', fr:'Comme un opéra mais sans mise en scène, souvent sacré, avec un grand rôle du chœur.'}],
+    [{zh:'大協奏曲', en:'Concerto grosso', fr:'Concerto grosso'}, {zh:'一小組獨奏者與整個樂團輪流對話。', en:'A small group of soloists trades phrases with the full ensemble.', fr:'Un petit groupe de solistes dialogue avec tout l’ensemble.'}],
+    [{zh:'賦格', en:'Fugue', fr:'Fugue'}, {zh:'一個主題在各聲部輪流進入、彼此追逐的嚴格對位。', en:'Strict counterpoint where one subject enters in each voice in turn.', fr:'Contrepoint strict où un sujet entre successivement dans chaque voix.'}],
+    [{zh:'組曲', en:'Suite', fr:'Suite'}, {zh:'一組舞曲：阿勒曼舞曲、庫朗舞曲、薩拉邦德舞曲、吉格舞曲。', en:'A set of dances: allemande, courante, sarabande, gigue.', fr:'Une suite de danses : allemande, courante, sarabande, gigue.'}],
+  ]},
+]},
+
+/* ── 4. Classical ── */
+{ id:'classical', i:'fa-scale-balanced', c:C_CLA,
+  nav:{zh:'古典', en:'Classical', fr:'Classique'},
+  eyebrow:{zh:'1750–1820 年', en:'1750–1820', fr:'1750–1820'},
+  h2:{zh:'古典時期：清晰、平衡與奏鳴曲式', en:'The Classical era: clarity, balance and sonata form', fr:'Le classicisme : clarté, équilibre et forme sonate'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'啟蒙運動推崇理性與自然，音樂也從巴洛克的繁複轉向<strong class="text-white">簡潔明朗</strong>：一條容易記住的旋律，配上簡單的伴奏，樂句像問答一樣兩兩對稱。數字低音消失，<strong class="text-white">鋼琴</strong>取代大鍵琴，因為它能彈出漸強與漸弱。這時期確立了<strong class="text-white">交響曲、弦樂四重奏、鋼琴奏鳴曲</strong>這些到今天仍是音樂會主力的曲種，以及支撐它們的<strong class="text-white">奏鳴曲式</strong>。中產階級興起，付費的公開音樂會開始出現。',
+    en:'The Enlightenment prized reason and nature, and music turned from Baroque complexity to <strong class="text-white">simplicity and clarity</strong>: a memorable tune over a light accompaniment, phrases balanced in pairs like question and answer. The continuo disappeared and the <strong class="text-white">piano</strong> replaced the harpsichord because it could swell and fade. The era established the <strong class="text-white">symphony, string quartet and piano sonata</strong>, still the core of concert life, and the <strong class="text-white">sonata form</strong> that underpins them. With a rising middle class, public ticketed concerts began.',
+    fr:'Les Lumières exaltent la raison et la nature ; la musique passe de la complexité baroque à la <strong class="text-white">simplicité et la clarté</strong> : une mélodie mémorable sur un accompagnement léger, des phrases équilibrées par paires comme question et réponse. La basse continue disparaît et le <strong class="text-white">piano</strong> remplace le clavecin, car il permet crescendos et diminuendos. L’époque fixe la <strong class="text-white">symphonie, le quatuor à cordes et la sonate pour piano</strong>, encore au cœur des concerts, et la <strong class="text-white">forme sonate</strong> qui les sous-tend. Avec l’essor de la bourgeoisie naissent les concerts publics payants.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-house', t:{zh:'海頓', en:'Joseph Haydn', fr:'Joseph Haydn'}, tag:{zh:'1732–1809・奧地利', en:'1732–1809 · Austria', fr:'1732–1809 · Autriche'},
+      p:{zh:'在艾斯特哈齊親王宮廷任職近三十年，寫了 104 首交響曲與數十首弦樂四重奏，被稱為「交響曲之父」與「弦樂四重奏之父」。晚年兩次訪問倫敦大受歡迎。', en:'Served the Esterházy princes for almost thirty years, writing 104 symphonies and dozens of string quartets: “father of the symphony” and of the string quartet. Two late visits to London made him a celebrity.', fr:'Au service des princes Esterházy près de trente ans, il écrit 104 symphonies et des dizaines de quatuors : « père de la symphonie » et du quatuor. Deux séjours à Londres le rendent célèbre.'},
+      l:[L_('聆聽：《驚愕》交響曲（第 94 號）、《皇帝》四重奏', 'Listen: “Surprise” Symphony No. 94, “Emperor” Quartet', 'À écouter : Symphonie « La Surprise » no 94, Quatuor « L’Empereur »')] },
+    { i:'fa-star', t:{zh:'莫札特', en:'Wolfgang Amadeus Mozart', fr:'Wolfgang Amadeus Mozart'}, tag:{zh:'1756–1791・奧地利', en:'1756–1791 · Austria', fr:'1756–1791 · Autriche'},
+      p:{zh:'神童，35 歲去世前寫下六百多部作品（克歇爾目錄編到 626），每一種曲種都有傑作。離開薩爾斯堡大主教後在維也納當自由音樂家，是最早靠出版、教學與音樂會維生的作曲家之一。', en:'A child prodigy who wrote over six hundred works before dying at 35 (the Köchel catalogue reaches 626), with masterpieces in every genre. Leaving the Archbishop of Salzburg, he freelanced in Vienna, one of the first composers to live on publishing, teaching and concerts.', fr:'Enfant prodige, il écrit plus de six cents œuvres avant de mourir à 35 ans (le catalogue Köchel va jusqu’à 626), avec des chefs-d’œuvre dans tous les genres. Quittant l’archevêque de Salzbourg, il vit à Vienne en indépendant, de l’édition, des leçons et des concerts.'},
+      l:[L_('聆聽：《費加洛婚禮》（1786）、第 40 號交響曲、《安魂曲》', 'Listen: The Marriage of Figaro (1786), Symphony No. 40, Requiem', 'À écouter : Les Noces de Figaro (1786), Symphonie no 40, Requiem')] },
+    { i:'fa-bolt', t:{zh:'貝多芬（前期）', en:'Beethoven (early)', fr:'Beethoven (première période)'}, tag:{zh:'1770–1827・波昂與維也納', en:'1770–1827 · Bonn and Vienna', fr:'1770–1827 · Bonn et Vienne'},
+      p:{zh:'22 歲到維也納跟海頓學習，早期作品延續古典傳統，但已經更激烈。他橫跨古典與浪漫，下一章繼續。', en:'Came to Vienna at 22 to study with Haydn; his early works extend the Classical tradition with new force. He bridges Classical and Romantic: continued in the next chapter.', fr:'Arrivé à Vienne à 22 ans pour étudier avec Haydn, il prolonge d’abord la tradition classique avec une force nouvelle. Il fait le pont vers le romantisme : suite au chapitre suivant.'},
+      l:[L_('聆聽：《悲愴》奏鳴曲（作品 13）', 'Listen: “Pathétique” Sonata, Op. 13', 'À écouter : Sonate « Pathétique », op. 13')] },
+  ]},
+  { type:'note', p:{
+    zh:'古典時期的作曲家多半是<strong class="text-white">僕人</strong>：海頓穿著制服，與廚師同列。莫札特的辭職與貝多芬的獨立，代表作曲家從貴族雇員轉變為藝術家的過程，這也是浪漫主義「天才」形象的起點。',
+    en:'Most Classical composers were <strong class="text-white">servants</strong>: Haydn wore livery and ranked with the cooks. Mozart’s resignation and Beethoven’s independence mark the shift from aristocratic employee to artist, and the start of the Romantic image of the genius.',
+    fr:'La plupart des compositeurs classiques sont des <strong class="text-white">domestiques</strong> : Haydn porte la livrée et figure parmi les cuisiniers. La démission de Mozart et l’indépendance de Beethoven marquent le passage de l’employé aristocratique à l’artiste, point de départ de l’image romantique du génie.'} },
+  { type:'dia', k:'orch' },
+]},
+
+/* ── 5. Romantic ── */
+{ id:'romantic', i:'fa-heart', c:C_ROM,
+  nav:{zh:'浪漫', en:'Romantic', fr:'Romantique'},
+  eyebrow:{zh:'1820–1900 年', en:'1820–1900', fr:'1820–1900'},
+  h2:{zh:'浪漫時期：個人、民族與超越', en:'The Romantic era: the self, the nation and the sublime', fr:'Le romantisme : le moi, la nation et le sublime'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'浪漫主義相信音樂是最高的藝術，能表達語言說不出的東西。作曲家寫的是<strong class="text-white">個人的情感與幻想</strong>：愛情、死亡、自然、夢境、故鄉。和聲越來越<strong class="text-white">半音化</strong>，轉調越來越遠，樂團越來越大，作品越來越長。另一邊則是極私密的小品：鋼琴夜曲、藝術歌曲。工業革命讓鋼琴走進中產家庭，也誕生了李斯特這樣的明星演奏家。',
+    en:'Romanticism held music to be the highest art, able to say what words cannot. Composers wrote <strong class="text-white">personal emotion and fantasy</strong>: love, death, nature, dreams, homeland. Harmony grew ever more <strong class="text-white">chromatic</strong>, modulations wandered further, orchestras grew bigger and works longer. At the other extreme were intimate miniatures: piano nocturnes and art songs. The industrial revolution put a piano in middle-class homes and created star virtuosos such as Liszt.',
+    fr:'Le romantisme tient la musique pour l’art suprême, capable de dire l’indicible. Les compositeurs expriment <strong class="text-white">l’émotion et l’imaginaire personnels</strong> : amour, mort, nature, rêve, patrie. L’harmonie devient de plus en plus <strong class="text-white">chromatique</strong>, les modulations s’éloignent, l’orchestre grossit, les œuvres s’allongent. À l’opposé, des miniatures intimes : nocturnes et lieder. La révolution industrielle installe le piano dans les foyers bourgeois et fait naître des virtuoses-vedettes comme Liszt.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-bolt', t:{zh:'貝多芬（中晚期）', en:'Beethoven (middle and late)', fr:'Beethoven (périodes médiane et tardive)'}, tag:{zh:'1770–1827', en:'1770–1827', fr:'1770–1827'},
+      p:{zh:'逐漸失聰後，他把交響曲變成英雄式的奮鬥敘事。《英雄》交響曲（1804）規模空前；第九號交響曲（1824）首次在交響曲加入合唱，唱出席勒的〈快樂頌〉。', en:'As he went deaf, he turned the symphony into a heroic narrative of struggle. The “Eroica” (1804) was unprecedented in scale; the Ninth (1824) brought a chorus into the symphony, singing Schiller’s “Ode to Joy”.', fr:'Devenant sourd, il fait de la symphonie un récit héroïque de lutte. L’« Héroïque » (1804) est d’une ampleur inédite ; la Neuvième (1824) introduit un chœur chantant l’« Ode à la joie » de Schiller.'},
+      l:[L_('聆聽：第五號交響曲、第九號交響曲終樂章、《月光》奏鳴曲', 'Listen: Symphony No. 5, Ninth Symphony finale, “Moonlight” Sonata', 'À écouter : Symphonie no 5, finale de la Neuvième, Sonate « Clair de lune »')] },
+    { i:'fa-feather-pointed', t:{zh:'舒伯特', en:'Franz Schubert', fr:'Franz Schubert'}, tag:{zh:'1797–1828・維也納', en:'1797–1828 · Vienna', fr:'1797–1828 · Vienne'},
+      p:{zh:'31 歲去世，留下六百多首<strong class="text-white">藝術歌曲</strong>，讓鋼琴與人聲平起平坐。18 歲寫下〈魔王〉。', en:'Died at 31, leaving over six hundred <strong class="text-white">Lieder</strong> in which piano and voice are equal partners. He wrote “Erlkönig” at eighteen.', fr:'Mort à 31 ans, il laisse plus de six cents <strong class="text-white">lieder</strong> où piano et voix sont égaux. Il compose « Le Roi des aulnes » à dix-huit ans.'},
+      l:[L_('聆聽：〈魔王〉、《冬之旅》、《鱒魚》五重奏', 'Listen: Erlkönig, Winterreise, “Trout” Quintet', 'À écouter : Erlkönig, Winterreise, Quintette « La Truite »')] },
+    { i:'fa-moon', t:{zh:'蕭邦', en:'Frédéric Chopin', fr:'Frédéric Chopin'}, tag:{zh:'1810–1849・波蘭與巴黎', en:'1810–1849 · Poland and Paris', fr:'1810–1849 · Pologne et Paris'},
+      p:{zh:'幾乎只為鋼琴寫作的「鋼琴詩人」。夜曲、敘事曲、練習曲與帶著故鄉節奏的波蘭舞曲、馬祖卡。', en:'The “poet of the piano”, writing almost only for the instrument: nocturnes, ballades, études, and polonaises and mazurkas in the rhythms of his homeland.', fr:'Le « poète du piano », qui n’écrit presque que pour lui : nocturnes, ballades, études, polonaises et mazurkas aux rythmes de sa patrie.'},
+      l:[L_('聆聽：降 E 大調夜曲（作品 9 之 2）、第一號敘事曲', 'Listen: Nocturne in E-flat, Op. 9 No. 2; Ballade No. 1', 'À écouter : Nocturne op. 9 no 2 ; Ballade no 1')] },
+    { i:'fa-fire', t:{zh:'白遼士與李斯特', en:'Berlioz and Liszt', fr:'Berlioz et Liszt'}, tag:{zh:'標題音樂', en:'Program music', fr:'Musique à programme'},
+      p:{zh:'白遼士的《幻想交響曲》（1830）用一段反覆出現的「固定樂思」講述藝術家的鴉片幻夢；李斯特發明<strong class="text-white">交響詩</strong>與現代鋼琴獨奏會，是第一位超級明星。', en:'Berlioz’s Symphonie fantastique (1830) tells an artist’s opium dream through a recurring idée fixe; Liszt invented the <strong class="text-white">symphonic poem</strong> and the modern piano recital, the first superstar.', fr:'La Symphonie fantastique de Berlioz (1830) raconte le rêve d’opium d’un artiste autour d’une idée fixe ; Liszt invente le <strong class="text-white">poème symphonique</strong> et le récital de piano : la première superstar.'},
+      l:[L_('聆聽：《幻想交響曲》〈斷頭台進行曲〉、李斯特《鐘》', 'Listen: Symphonie fantastique, “March to the Scaffold”; Liszt, La campanella', 'À écouter : Symphonie fantastique, « Marche au supplice » ; Liszt, La campanella')] },
+    { i:'fa-dragon', t:{zh:'華格納與威爾第', en:'Wagner and Verdi', fr:'Wagner et Verdi'}, tag:{zh:'同生於 1813 年', en:'Both born 1813', fr:'Nés tous deux en 1813'},
+      p:{zh:'華格納把歌劇變成「整體藝術」，用代表人物與概念的<strong class="text-white">主導動機</strong>編織四部、約十五小時的《尼貝龍根的指環》（1876 年在拜魯特全本首演）；〈崔斯坦和弦〉把調性推向極限。威爾第則以強烈的旋律與戲劇統治義大利歌劇。', en:'Wagner made opera a “total work of art”, weaving the four-part, roughly fifteen-hour Ring cycle (first complete at Bayreuth, 1876) from <strong class="text-white">leitmotifs</strong> for characters and ideas; the “Tristan chord” pushed tonality to its limit. Verdi ruled Italian opera with gripping melody and drama.', fr:'Wagner fait de l’opéra une « œuvre d’art totale » et tisse les quatre volets, quinze heures environ, de L’Anneau du Nibelung (intégrale à Bayreuth en 1876) avec des <strong class="text-white">leitmotive</strong> ; l’« accord de Tristan » pousse la tonalité à sa limite. Verdi règne sur l’opéra italien par la mélodie et le drame.'},
+      l:[L_('聆聽：〈女武神的騎行〉、威爾第《茶花女》〈飲酒歌〉、《阿依達》凱旋進行曲', 'Listen: “Ride of the Valkyries”; Verdi, La traviata “Brindisi”, Aida Triumphal March', 'À écouter : « Chevauchée des Walkyries » ; Verdi, La traviata « Brindisi », Aida marche triomphale')] },
+    { i:'fa-scale-balanced', t:{zh:'布拉姆斯', en:'Johannes Brahms', fr:'Johannes Brahms'}, tag:{zh:'1833–1897・漢堡與維也納', en:'1833–1897 · Hamburg and Vienna', fr:'1833–1897 · Hambourg et Vienne'},
+      p:{zh:'在華格納的革新浪潮中堅守古典形式，把浪漫的熱情裝進嚴謹的結構。與舒曼夫婦（羅伯特與克拉拉）情誼深厚。', en:'Amid Wagner’s revolution he held to Classical forms, pouring Romantic passion into rigorous structures. Deeply bound to Robert and Clara Schumann.', fr:'Face à la révolution wagnérienne, il reste fidèle aux formes classiques et y verse la passion romantique. Lié de près à Robert et Clara Schumann.'},
+      l:[L_('聆聽：第四號交響曲、匈牙利舞曲第 5 號、《德意志安魂曲》', 'Listen: Symphony No. 4, Hungarian Dance No. 5, A German Requiem', 'À écouter : Symphonie no 4, Danse hongroise no 5, Un requiem allemand')] },
+    { i:'fa-snowflake', t:{zh:'柴可夫斯基', en:'Pyotr Ilyich Tchaikovsky', fr:'Piotr Ilitch Tchaïkovski'}, tag:{zh:'1840–1893・俄羅斯', en:'1840–1893 · Russia', fr:'1840–1893 · Russie'},
+      p:{zh:'融合西歐技法與俄羅斯情感，三部芭蕾舞劇至今仍是全球劇院的票房保證。', en:'Fused Western technique with Russian feeling; his three ballets remain box-office staples worldwide.', fr:'Unit la technique occidentale et le sentiment russe ; ses trois ballets restent des succès assurés partout.'},
+      l:[L_('聆聽：《天鵝湖》、《胡桃鉗》、第六號交響曲《悲愴》', 'Listen: Swan Lake, The Nutcracker, Symphony No. 6 “Pathétique”', 'À écouter : Le Lac des cygnes, Casse-Noisette, Symphonie no 6 « Pathétique »')] },
+    { i:'fa-flag', t:{zh:'民族樂派', en:'Nationalism', fr:'Les écoles nationales'}, tag:{zh:'東歐、北歐、俄羅斯', en:'Eastern Europe, Nordic lands, Russia', fr:'Europe de l’Est, pays nordiques, Russie'},
+      p:{zh:'作曲家用民歌、舞蹈節奏與歷史傳說建立民族認同：捷克的史麥塔納與德弗札克、挪威的葛利格、俄國「五人團」的穆索斯基、芬蘭的西貝流士。', en:'Composers built national identity from folk songs, dance rhythms and legends: Smetana and Dvořák in Bohemia, Grieg in Norway, Mussorgsky of the Russian “Five”, Sibelius in Finland.', fr:'Chants populaires, rythmes de danse et légendes servent l’identité nationale : Smetana et Dvořák en Bohême, Grieg en Norvège, Moussorgski et le « groupe des Cinq » en Russie, Sibelius en Finlande.'},
+      l:[L_('聆聽：史麥塔納〈莫爾道河〉、德弗札克《新世界》交響曲（1893）、穆索斯基《展覽會之畫》', 'Listen: Smetana, Vltava; Dvořák, “New World” Symphony (1893); Mussorgsky, Pictures at an Exhibition', 'À écouter : Smetana, La Moldau ; Dvořák, Symphonie « du Nouveau Monde » (1893) ; Moussorgski, Tableaux d’une exposition')] },
+    { i:'fa-mountain', t:{zh:'晚期浪漫：馬勒與普契尼', en:'Late Romantics: Mahler and Puccini', fr:'Romantisme tardif : Mahler et Puccini'}, tag:{zh:'世紀之交', en:'Turn of the century', fr:'Tournant du siècle'},
+      p:{zh:'馬勒（1860–1911）說交響曲「必須像世界一樣包羅萬象」，第八號因演出人數龐大被稱為《千人》；普契尼（1858–1924）的歌劇以感人的旋律成為最常演出的劇目。', en:'Mahler (1860–1911) said a symphony “must be like the world: it must embrace everything”; his Eighth is nicknamed “of a Thousand” for its forces. Puccini’s (1858–1924) operas, with their heart-rending melodies, are among the most performed.', fr:'Pour Mahler (1860–1911), la symphonie « doit être comme le monde, tout embrasser » ; sa Huitième est dite « des Mille ». Les opéras de Puccini (1858–1924), aux mélodies bouleversantes, sont parmi les plus joués.'},
+      l:[L_('聆聽：馬勒第五號交響曲〈稍慢板〉、普契尼《波希米亞人》', 'Listen: Mahler, Symphony No. 5 “Adagietto”; Puccini, La bohème', 'À écouter : Mahler, Symphonie no 5 « Adagietto » ; Puccini, La Bohème')] },
+  ]},
+]},
+
+/* ── 6. 20th century ── */
+{ id:'modern', i:'fa-atom', c:C_MOD,
+  nav:{zh:'二十世紀', en:'20th century', fr:'XXe siècle'},
+  eyebrow:{zh:'1900 年至今', en:'1900 to today', fr:'De 1900 à nos jours'},
+  h2:{zh:'二十世紀：調性之後', en:'The twentieth century: after tonality', fr:'Le XXe siècle : après la tonalité'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'當浪漫主義的和聲半音化到極點，作曲家開始尋找新路：有人追求色彩與氛圍，有人徹底放棄主音，有人回到民間節奏或古典形式，也有人用電子、噪音甚至寂靜作曲。二十世紀沒有一個統一風格，而是<strong class="text-white">多元並存</strong>。同一時期，錄音與廣播讓爵士、搖滾與流行音樂成為全世界最多人聽的音樂。',
+    en:'Once Romantic harmony was as chromatic as it could get, composers sought new paths: some pursued colour and atmosphere, some abandoned the tonic altogether, some returned to folk rhythms or Classical forms, and some composed with electronics, noise or even silence. The twentieth century had no single style but <strong class="text-white">many at once</strong>. Meanwhile, recording and radio made jazz, rock and pop the most widely heard music in the world.',
+    fr:'Une fois l’harmonie romantique chromatisée à l’extrême, les compositeurs cherchent d’autres voies : certains la couleur et l’atmosphère, d’autres l’abandon de la tonique, d’autres le retour aux rythmes populaires ou aux formes classiques, d’autres encore l’électronique, le bruit, voire le silence. Le XXe siècle n’a pas un style mais <strong class="text-white">une pluralité</strong>. Dans le même temps, disque et radio font du jazz, du rock et de la pop les musiques les plus écoutées au monde.'} },
+  { type:'cards', cols:3, items:[
+    { i:'fa-water', t:{zh:'印象樂派：德布西與拉威爾', en:'Impressionism: Debussy and Ravel', fr:'Impressionnisme : Debussy et Ravel'}, tag:{zh:'法國', en:'France', fr:'France'},
+      p:{zh:'德布西（1862–1918）用全音音階、五聲音階與不解決的和弦描繪光影與水；〈牧神的午後前奏曲〉（1894）常被視為現代音樂的起點。拉威爾（1875–1937）是管弦樂配器大師。', en:'Debussy (1862–1918) painted light and water with whole-tone and pentatonic scales and unresolved chords; Prélude à l’après-midi d’un faune (1894) is often called the start of modern music. Ravel (1875–1937) was a master orchestrator.', fr:'Debussy (1862–1918) peint la lumière et l’eau avec gammes par tons, pentatoniques et accords non résolus ; le Prélude à l’après-midi d’un faune (1894) passe pour le début de la musique moderne. Ravel (1875–1937) est un maître de l’orchestration.'},
+      l:[L_('聆聽：德布西〈月光〉、《海》；拉威爾《波麗露》（1928）', 'Listen: Debussy, Clair de lune, La Mer; Ravel, Boléro (1928)', 'À écouter : Debussy, Clair de lune, La Mer ; Ravel, Boléro (1928)')] },
+    { i:'fa-table-cells', t:{zh:'荀白克與十二音列', en:'Schoenberg and twelve-tone', fr:'Schoenberg et le dodécaphonisme'}, tag:{zh:'第二維也納樂派', en:'Second Viennese School', fr:'Seconde école de Vienne'},
+      p:{zh:'荀白克（1874–1951）放棄調性中心，約 1921 年後發展出<strong class="text-white">十二音技法</strong>：把十二個半音排成固定順序的音列，平等使用。學生貝爾格與魏本延續這條路。', en:'Schoenberg (1874–1951) abandoned the tonal centre and, from about 1921, developed the <strong class="text-white">twelve-tone method</strong>: all twelve semitones arranged in a fixed row and treated as equals. His pupils Berg and Webern carried it on.', fr:'Schoenberg (1874–1951) abandonne le centre tonal et développe à partir de 1921 environ la <strong class="text-white">méthode dodécaphonique</strong> : les douze demi-tons rangés en une série fixe, à égalité. Ses élèves Berg et Webern poursuivent.'},
+      l:[L_('聆聽：荀白克《月光小丑》、貝爾格小提琴協奏曲', 'Listen: Schoenberg, Pierrot lunaire; Berg, Violin Concerto', 'À écouter : Schoenberg, Pierrot lunaire ; Berg, Concerto pour violon')] },
+    { i:'fa-fire-flame-curved', t:{zh:'史特拉汶斯基', en:'Igor Stravinsky', fr:'Igor Stravinsky'}, tag:{zh:'1882–1971・俄國、法國、美國', en:'1882–1971 · Russia, France, USA', fr:'1882–1971 · Russie, France, États-Unis'},
+      p:{zh:'1913 年 5 月 29 日，《春之祭》在巴黎香榭麗舍劇院首演，原始而不規則的節奏引發觀眾騷動。他後來轉向新古典主義，晚年也嘗試音列技法。', en:'On 29 May 1913, The Rite of Spring premiered at the Théâtre des Champs-Élysées in Paris; its primal, irregular rhythms provoked uproar. He later turned to neoclassicism and, late in life, serial technique.', fr:'Le 29 mai 1913, Le Sacre du printemps est créé au Théâtre des Champs-Élysées ; ses rythmes primitifs et irréguliers déclenchent un tumulte. Il passe ensuite au néoclassicisme, puis, tardivement, à la technique sérielle.'},
+      l:[L_('聆聽：《春之祭》、《火鳥》', 'Listen: The Rite of Spring, The Firebird', 'À écouter : Le Sacre du printemps, L’Oiseau de feu')] },
+    { i:'fa-wheat-awn', t:{zh:'巴爾托克與民間音樂', en:'Bartók and folk music', fr:'Bartók et la musique populaire'}, tag:{zh:'1881–1945・匈牙利', en:'1881–1945 · Hungary', fr:'1881–1945 · Hongrie'},
+      p:{zh:'帶著錄音機到鄉間採集數千首民歌，把不對稱節奏與民間調式融入現代語言，也是民族音樂學的先驅。', en:'Took a phonograph to the villages and collected thousands of folk songs, fusing asymmetric rhythms and folk modes into a modern language; a pioneer of ethnomusicology.', fr:'Il parcourt les villages avec un phonographe, recueille des milliers de chants et fond rythmes asymétriques et modes populaires dans une langue moderne ; un pionnier de l’ethnomusicologie.'},
+      l:[L_('聆聽：《管弦樂協奏曲》、《羅馬尼亞民間舞曲》', 'Listen: Concerto for Orchestra, Romanian Folk Dances', 'À écouter : Concerto pour orchestre, Danses populaires roumaines')] },
+    { i:'fa-star', t:{zh:'蘇聯：普羅高菲夫與蕭士塔高維契', en:'Soviet Union: Prokofiev and Shostakovich', fr:'URSS : Prokofiev et Chostakovitch'}, tag:{zh:'在審查下創作', en:'Composing under censorship', fr:'Composer sous la censure'},
+      p:{zh:'蕭士塔高維契（1906–1975）在史達林的批判後寫出第五號交響曲（1937），表面凱旋，聽眾卻聽出其中的反諷與悲痛。', en:'After Stalin’s denunciation, Shostakovich (1906–1975) wrote his Fifth Symphony (1937): triumphant on the surface, yet audiences heard irony and grief beneath.', fr:'Après la condamnation stalinienne, Chostakovitch (1906–1975) écrit sa Cinquième (1937) : triomphale en surface, mais le public y entend ironie et douleur.'},
+      l:[L_('聆聽：普羅高菲夫《彼得與狼》、蕭士塔高維契第五號交響曲', 'Listen: Prokofiev, Peter and the Wolf; Shostakovich, Symphony No. 5', 'À écouter : Prokofiev, Pierre et le loup ; Chostakovitch, Symphonie no 5')] },
+    { i:'fa-earth-americas', t:{zh:'美國之聲', en:'The American sound', fr:'Le son américain'}, tag:{zh:'蓋希文、柯普蘭', en:'Gershwin, Copland', fr:'Gershwin, Copland'},
+      p:{zh:'蓋希文的《藍色狂想曲》（1924）把爵士帶進音樂廳；柯普蘭用開闊的和聲描繪美國西部與鄉村。', en:'Gershwin’s Rhapsody in Blue (1924) brought jazz into the concert hall; Copland painted the American West and countryside in open harmonies.', fr:'La Rhapsody in Blue de Gershwin (1924) fait entrer le jazz au concert ; Copland peint l’Ouest et les campagnes américaines en harmonies ouvertes.'},
+      l:[L_('聆聽：《藍色狂想曲》、柯普蘭《阿帕拉契之春》', 'Listen: Rhapsody in Blue; Copland, Appalachian Spring', 'À écouter : Rhapsody in Blue ; Copland, Appalachian Spring')] },
+    { i:'fa-dove', t:{zh:'梅湘', en:'Olivier Messiaen', fr:'Olivier Messiaen'}, tag:{zh:'1908–1992・法國', en:'1908–1992 · France', fr:'1908–1992 · France'},
+      p:{zh:'虔誠的天主教徒與鳥類學家，把鳥鳴與印度節奏寫進樂譜。《時間終結四重奏》（1941）在戰俘營中寫成並首演。', en:'A devout Catholic and ornithologist who notated birdsong and Indian rhythms. His Quartet for the End of Time (1941) was written and first performed in a prisoner-of-war camp.', fr:'Catholique fervent et ornithologue, il note chants d’oiseaux et rythmes indiens. Le Quatuor pour la fin du Temps (1941) est écrit et créé dans un camp de prisonniers.'},
+      l:[L_('聆聽：《時間終結四重奏》、《圖蘭加利拉交響曲》', 'Listen: Quartet for the End of Time, Turangalîla-Symphonie', 'À écouter : Quatuor pour la fin du Temps, Turangalîla-Symphonie')] },
+    { i:'fa-volume-xmark', t:{zh:'戰後前衛', en:'Post-war avant-garde', fr:'L’avant-garde d’après-guerre'}, tag:{zh:'布列茲、史托克豪森、凱吉、李蓋悌', en:'Boulez, Stockhausen, Cage, Ligeti', fr:'Boulez, Stockhausen, Cage, Ligeti'},
+      p:{zh:'布列茲與史托克豪森把音高以外的節奏、力度也序列化，並開拓電子音樂；凱吉的〈4′33″〉（1952）讓演奏者完全不出聲，把環境聲音變成作品。李蓋悌的音團被用在電影《2001 太空漫遊》。', en:'Boulez and Stockhausen serialised rhythm and dynamics as well as pitch and opened up electronic music; Cage’s 4′33″ (1952) has the performer make no sound at all, turning ambient noise into the work. Ligeti’s sound clouds were used in the film 2001: A Space Odyssey.', fr:'Boulez et Stockhausen sérialisent aussi rythme et nuances et ouvrent la voie à l’électronique ; dans 4′33″ de Cage (1952), l’interprète ne joue aucun son, et le bruit ambiant devient l’œuvre. Les nappes de Ligeti accompagnent le film 2001, l’Odyssée de l’espace.'},
+      l:[L_('聆聽：李蓋悌《氣氛》、凱吉《預置鋼琴奏鳴曲與間奏曲》', 'Listen: Ligeti, Atmosphères; Cage, Sonatas and Interludes for prepared piano', 'À écouter : Ligeti, Atmosphères ; Cage, Sonatas and Interludes pour piano préparé')] },
+    { i:'fa-repeat', t:{zh:'極簡主義', en:'Minimalism', fr:'Minimalisme'}, tag:{zh:'1960 年代起', en:'From the 1960s', fr:'Dès les années 1960'},
+      p:{zh:'史提夫．萊許（1936 年生）、菲利普．葛拉斯（1937 年生）用短小動機的反覆與緩慢變化，回到穩定的拍子與調性；愛沙尼亞的阿沃．帕特（1935 年生）發展出鐘聲般的「鈴聲風格」。極簡主義深深影響了電影配樂與電子音樂。', en:'Steve Reich (b. 1936) and Philip Glass (b. 1937) built music from repeated short motifs that change slowly, returning to a steady pulse and tonality; Estonia’s Arvo Pärt (b. 1935) developed his bell-like “tintinnabuli” style. Minimalism deeply shaped film scores and electronic music.', fr:'Steve Reich (né en 1936) et Philip Glass (né en 1937) bâtissent la musique sur la répétition de courts motifs lentement transformés, retrouvant pulsation et tonalité ; l’Estonien Arvo Pärt (né en 1935) invente son style de cloches, le « tintinnabuli ». Le minimalisme marque profondément la musique de film et l’électronique.'},
+      l:[L_('聆聽：萊許《18 位音樂家的音樂》、帕特《鏡中鏡》', 'Listen: Reich, Music for 18 Musicians; Pärt, Spiegel im Spiegel', 'À écouter : Reich, Music for 18 Musicians ; Pärt, Spiegel im Spiegel')] },
+  ]},
+  { type:'h3', t:{zh:'同一個世紀的另一條河：大眾音樂', en:'The other river of the century: popular music', fr:'L’autre fleuve du siècle : les musiques populaires'} },
+  { type:'table', head:[{zh:'年代', en:'Era', fr:'Époque'}, {zh:'風格', en:'Style', fr:'Style'}, {zh:'與樂理的關係', en:'Link to theory', fr:'Lien avec la théorie'}], rows:[
+    ['1900–1920', {zh:'藍調、拉格泰姆、紐奧良爵士', en:'Blues, ragtime, New Orleans jazz', fr:'Blues, ragtime, jazz Nouvelle-Orléans'}, {zh:'十二小節藍調、藍調音、切分音', en:'12-bar blues, blue notes, syncopation', fr:'Blues en 12 mesures, blue notes, syncope'}],
+    ['1930–1950', {zh:'搖擺樂、咆勃爵士', en:'Swing, bebop', fr:'Swing, bebop'}, {zh:'延伸和弦、ii–V–I、即興', en:'Extended chords, ii–V–I, improvisation', fr:'Accords enrichis, ii–V–I, improvisation'}],
+    ['1950–1970', {zh:'搖滾、靈魂樂、披頭四時代的流行樂', en:'Rock ’n’ roll, soul, Beatles-era pop', fr:'Rock ’n’ roll, soul, pop de l’ère Beatles'}, {zh:'主歌副歌曲式、強力和弦、調式借用', en:'Verse–chorus form, power chords, modal borrowing', fr:'Couplet–refrain, power chords, emprunts modaux'}],
+    ['1970–', {zh:'放克、迪斯可、嘻哈、電子音樂', en:'Funk, disco, hip-hop, electronic', fr:'Funk, disco, hip-hop, électronique'}, {zh:'律動與音色比和聲更重要，取樣與循環', en:'Groove and timbre over harmony; sampling and loops', fr:'Groove et timbre avant l’harmonie ; samples et boucles'}],
+  ]},
+]},
+
+/* ── 7. Genres & listening ── */
+{ id:'genres', i:'fa-headphones', c:'#f59e0b',
+  nav:{zh:'曲種與聆聽', en:'Genres & listening', fr:'Genres et écoute'},
+  eyebrow:{zh:'附錄', en:'Appendix', fr:'Annexe'},
+  h2:{zh:'常見曲種與入門聆聽路線', en:'Common genres and a listening path', fr:'Genres courants et parcours d’écoute'},
+  blocks:[
+  { type:'table', head:[{zh:'曲種', en:'Genre', fr:'Genre'}, {zh:'編制', en:'Forces', fr:'Effectif'}, {zh:'典型結構', en:'Typical shape', fr:'Structure type'}, {zh:'代表作', en:'Landmark', fr:'Œuvre phare'}], rows:[
+    [{zh:'交響曲', en:'Symphony', fr:'Symphonie'}, {zh:'管弦樂團', en:'Orchestra', fr:'Orchestre'}, {zh:'四樂章：快（奏鳴曲式）、慢、舞曲、快', en:'Four movements: fast (sonata form), slow, dance, fast', fr:'Quatre mouvements : vif (forme sonate), lent, danse, vif'}, {zh:'貝多芬第五號', en:'Beethoven 5', fr:'Beethoven, 5e'}],
+    [{zh:'協奏曲', en:'Concerto', fr:'Concerto'}, {zh:'獨奏者＋樂團', en:'Soloist + orchestra', fr:'Soliste + orchestre'}, {zh:'三樂章：快、慢、快，第一樂章末有獨奏華彩', en:'Three movements: fast, slow, fast; a solo cadenza in the first', fr:'Trois mouvements : vif, lent, vif ; cadence soliste dans le premier'}, {zh:'柴可夫斯基第一號鋼琴協奏曲', en:'Tchaikovsky Piano Concerto 1', fr:'Tchaïkovski, Concerto pour piano no 1'}],
+    [{zh:'奏鳴曲', en:'Sonata', fr:'Sonate'}, {zh:'鋼琴，或一件樂器＋鋼琴', en:'Piano, or an instrument + piano', fr:'Piano, ou instrument + piano'}, {zh:'三到四樂章', en:'Three or four movements', fr:'Trois ou quatre mouvements'}, {zh:'貝多芬《月光》', en:'Beethoven “Moonlight”', fr:'Beethoven, « Clair de lune »'}],
+    [{zh:'弦樂四重奏', en:'String quartet', fr:'Quatuor à cordes'}, {zh:'兩把小提琴、中提琴、大提琴', en:'Two violins, viola, cello', fr:'Deux violons, alto, violoncelle'}, {zh:'與交響曲相同的四樂章', en:'Four movements like a symphony', fr:'Quatre mouvements comme la symphonie'}, {zh:'海頓《皇帝》', en:'Haydn “Emperor”', fr:'Haydn, « L’Empereur »'}],
+    [{zh:'歌劇', en:'Opera', fr:'Opéra'}, {zh:'歌手、合唱、樂團、舞台', en:'Singers, chorus, orchestra, stage', fr:'Chanteurs, chœur, orchestre, scène'}, {zh:'序曲、宣敘調、詠嘆調、重唱', en:'Overture, recitatives, arias, ensembles', fr:'Ouverture, récitatifs, airs, ensembles'}, {zh:'莫札特《魔笛》', en:'Mozart, The Magic Flute', fr:'Mozart, La Flûte enchantée'}],
+    [{zh:'彌撒與安魂曲', en:'Mass and Requiem', fr:'Messe et requiem'}, {zh:'合唱、獨唱、樂團', en:'Chorus, soloists, orchestra', fr:'Chœur, solistes, orchestre'}, {zh:'依禮拜經文：垂憐經、榮耀經、信經……', en:'Follows the liturgy: Kyrie, Gloria, Credo…', fr:'Suit la liturgie : Kyrie, Gloria, Credo…'}, {zh:'莫札特《安魂曲》', en:'Mozart Requiem', fr:'Mozart, Requiem'}],
+    [{zh:'藝術歌曲', en:'Art song (Lied, mélodie)', fr:'Lied, mélodie'}, {zh:'人聲＋鋼琴', en:'Voice + piano', fr:'Voix + piano'}, {zh:'為一首詩譜曲，常組成聯篇歌集', en:'A poem set to music, often in cycles', fr:'Un poème mis en musique, souvent en cycles'}, {zh:'舒伯特《冬之旅》', en:'Schubert, Winterreise', fr:'Schubert, Winterreise'}],
+    [{zh:'交響詩', en:'Symphonic poem', fr:'Poème symphonique'}, {zh:'管弦樂團', en:'Orchestra', fr:'Orchestre'}, {zh:'單樂章，依故事或畫面發展', en:'One movement following a story or image', fr:'Un mouvement suivant un récit ou une image'}, {zh:'史麥塔納〈莫爾道河〉', en:'Smetana, Vltava', fr:'Smetana, La Moldau'}],
+  ]},
+  { type:'steps', items:[
+    { t:{zh:'從你已經聽過的開始', en:'Start with what you already know', fr:'Partez de ce que vous connaissez'}, p:{zh:'《四季》、〈G 弦之歌〉、《小夜曲》、〈快樂頌〉、《胡桃鉗》、〈月光〉都出現在廣告與電影裡。先聽完整首，找出你熟悉的片段在哪裡。', en:'The Four Seasons, Air on the G String, Eine kleine Nachtmusik, Ode to Joy, The Nutcracker and Clair de lune all appear in ads and films. Listen to the whole work and find where the familiar bit sits.', fr:'Les Quatre Saisons, l’Air de Bach, la Petite Musique de nuit, l’Ode à la joie, Casse-Noisette, Clair de lune : tous passent dans les publicités et les films. Écoutez l’œuvre entière et repérez où se trouve le passage connu.'} },
+    { t:{zh:'每個時期選一位作曲家', en:'Pick one composer per period', fr:'Un compositeur par période'}, p:{zh:'帕勒斯垂那、巴哈、莫札特、蕭邦、德布西、帕特。每週聽一位，比較聲音的差別。', en:'Palestrina, Bach, Mozart, Chopin, Debussy, Pärt. One a week, comparing how they sound.', fr:'Palestrina, Bach, Mozart, Chopin, Debussy, Pärt. Un par semaine, en comparant leur son.'} },
+    { t:{zh:'聽同一首的不同版本', en:'Compare recordings of one piece', fr:'Comparez plusieurs versions'}, p:{zh:'用古樂器演奏的巴哈與現代鋼琴演奏的巴哈截然不同。比較速度、音色與裝飾，你會開始聽見「詮釋」。', en:'Bach on period instruments sounds utterly different from Bach on a modern piano. Compare tempo, tone and ornaments and you begin to hear interpretation.', fr:'Bach sur instruments d’époque et Bach au piano moderne n’ont rien à voir. Comparez tempo, timbre et ornements : vous commencez à entendre l’interprétation.'} },
+    { t:{zh:'去聽一場現場音樂會', en:'Go to a live concert', fr:'Allez au concert'}, p:{zh:'交響樂團的音量、空間與現場的寂靜，錄音無法完全傳達。許多樂團有學生票與公開彩排。', en:'An orchestra’s volume, space and the silence of a hall cannot be fully recorded. Many orchestras offer student tickets and open rehearsals.', fr:'Le volume d’un orchestre, l’espace et le silence d’une salle ne s’enregistrent pas vraiment. Beaucoup d’orchestres proposent tarifs étudiants et répétitions ouvertes.'} },
+  ]},
+  { type:'note', p:{
+    zh:'延伸閱讀：「樂理入門」解釋了本卷提到的調性、和弦、終止式與奏鳴曲式；「世界藝術史」可以對照同一時期的繪畫與建築，例如巴洛克的卡拉瓦喬與印象派的莫內。',
+    en:'Further reading: “Music Theory” explains the tonality, chords, cadences and sonata form mentioned here; “Art History” lets you set each period beside its painting and architecture, such as Caravaggio for the Baroque or Monet for Impressionism.',
+    fr:'Pour aller plus loin : « Théorie musicale » explique tonalité, accords, cadences et forme sonate ; « Histoire de l’art » permet de rapprocher chaque période de sa peinture et de son architecture, Caravage pour le baroque, Monet pour l’impressionnisme.'} },
+]},
+]
+});
+</script>
+</body>
+</html>
