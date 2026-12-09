@@ -159,9 +159,9 @@ const LABTXT = {
   o:{zh:'開', en:'O', fr:'O'}, h:{zh:'高', en:'H', fr:'H'}, l:{zh:'低', en:'L', fr:'B'}, c:{zh:'收', en:'C', fr:'C'},
   vol:{zh:'量', en:'Vol', fr:'Vol'}, lots:{zh:'張', en:'lots', fr:'lots'},
   aria:{zh:'互動K線圖', en:'Interactive candlestick chart', fr:'Graphique en chandeliers interactif'},
-  note:{zh:'價格是用固定亂數產生的模擬走勢（有趨勢段、盤整段，大漲大跌時量會放大），不是任何真實股票。所有均線、布林通道、KD、RSI、MACD 都依本頁第九章的公式即時計算。滑鼠移到圖上可看當天數值；▲ 為 MA5 上穿 MA20（黃金交叉），▼ 為下穿（死亡交叉）。',
-        en:'Prices come from a seeded random walk with trending and ranging phases, and volume swells on big moves. It is not any real stock. Every moving average, band, KD, RSI and MACD value is computed live with the formulas in chapter 9. Hover to read a day’s values; ▲ marks MA5 crossing above MA20 (golden cross), ▼ crossing below (death cross).',
-        fr:'Les prix viennent d’une marche aléatoire à graine fixe, avec des phases de tendance et de range, et un volume qui gonfle lors des grands mouvements. Ce n’est aucune action réelle. Moyennes, bandes, KD, RSI et MACD sont calculés en direct avec les formules du chapitre 9. Survolez pour lire les valeurs ; ▲ marque la MM5 qui passe au-dessus de la MM20 (croisement doré), ▼ en dessous (croix de la mort).'},
+  note:{zh:'價格是用固定亂數產生的模擬走勢（有趨勢段、盤整段，大漲大跌時量會放大），不是任何真實股票。所有均線、布林通道、KD、RSI、MACD 都依本頁第十章的公式即時計算。滑鼠移到圖上可看當天數值；▲ 為 MA5 上穿 MA20（黃金交叉），▼ 為下穿（死亡交叉）。',
+        en:'Prices come from a seeded random walk with trending and ranging phases, and volume swells on big moves. It is not any real stock. Every moving average, band, KD, RSI and MACD value is computed live with the formulas in chapter 10. Hover to read a day’s values; ▲ marks MA5 crossing above MA20 (golden cross), ▼ crossing below (death cross).',
+        fr:'Les prix viennent d’une marche aléatoire à graine fixe, avec des phases de tendance et de range, et un volume qui gonfle lors des grands mouvements. Ce n’est aucune action réelle. Moyennes, bandes, KD, RSI et MACD sont calculés en direct avec les formules du chapitre 10. Survolez pour lire les valeurs ; ▲ marque la MM5 qui passe au-dessus de la MM20 (croisement doré), ▼ en dessous (croix de la mort).'},
 };
 
 const CALCTXT = {
@@ -449,10 +449,45 @@ const SECTIONS = [
   ]},
 ]},
 
-/* ── 8. Tools ── */
+/* ── 8. Real case: TSMC ── */
+{ id:'tsmc', i:'fa-microchip', c:'#f472b6',
+  nav:{zh:'台積電實例', en:'TSMC cases', fr:'Cas TSMC'},
+  eyebrow:{zh:'第八章', en:'Chapter 8', fr:'Chapitre 8'},
+  h2:{zh:'實戰案例：用真實資料解讀台積電（2330）的K線', en:'Real cases: reading TSMC (2330) charts with real data', fr:'Cas réels : lire les graphiques de TSMC (2330) avec de vraies données'},
+  blocks:[
+  { type:'lead', p:{
+    zh:'台積電是台股市值最大的公司，權重約占加權指數三到四成，成交量大、資訊公開，很適合用來練習讀圖。以下兩張圖都是<strong class="text-white">證交所公布的真實日成交資料</strong>，均線、20 日均量與 KD 都由本頁依公式計算。黃色編號是關鍵的一天，下方逐日說明當時圖上看得到什麼、可以怎麼應對。建議先只看圖、自己判斷，再對照解讀。',
+    en:'TSMC is Taiwan’s largest listed company, roughly a third or more of the main index, heavily traded and widely covered, which makes it ideal for practising chart reading. Both charts below use <strong class="text-white">the Taiwan Stock Exchange’s official daily data</strong>; the moving averages, 20-day average volume and KD are computed on this page. Yellow numbers mark key days, explained below: what the chart showed then and how one might respond. Try reading the chart yourself first, then compare.',
+    fr:'TSMC est la plus grande capitalisation de Taïwan, environ un tiers ou plus de l’indice principal, très échangée et très suivie : idéale pour s’exercer. Les deux graphiques ci-dessous utilisent <strong class="text-white">les données quotidiennes officielles de la Bourse de Taïwan</strong> ; moyennes mobiles, volume moyen sur 20 jours et KD sont calculés sur cette page. Les numéros jaunes marquent les jours clés, commentés plus bas. Essayez d’abord de lire le graphique vous-même.'} },
+  { type:'case', k:'y2024' },
+  { type:'points', k:'y2024' },
+  { type:'case', k:'y2025' },
+  { type:'points', k:'y2025' },
+  { type:'h3', t:{zh:'自己查：抓任何一檔台股的官方日成交資料', en:'Look it up yourself: official daily data for any Taiwan stock', fr:'À vous : les données officielles de n’importe quelle action taïwanaise'} },
+  { type:'code', t:{zh:'Python：從證交所抓一個月的日成交資料（上市股票）', en:'Python: one month of daily data from the TWSE (listed stocks)', fr:'Python : un mois de données quotidiennes depuis la TWSE (actions cotées)'}, src:
+`import requests, pandas as pd
+
+def twse_month(stock="2330", yyyymm="202504"):
+    url = "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
+    j = requests.get(url, params={"date": yyyymm + "01", "stockNo": stock, "response": "json"}).json()
+    df = pd.DataFrame(j["data"], columns=j["fields"])
+    num = lambda s: pd.to_numeric(s.str.replace(",", ""), errors="coerce")
+    df["lots"] = (num(df["成交股數"]) / 1000).round()  # 1 lot = 1,000 shares
+    for col in ["開盤價", "最高價", "最低價", "收盤價"]:
+        df[col] = num(df[col])
+    return df
+
+print(twse_month("2330", "202504").tail())
+# Query politely: one request every few seconds, or the site blocks you for a while.
+# OTC (TPEx) stocks are served by the TPEx website instead.` },
+  { type:'note', p:{zh:'換成其他股票練習：把代號換成 2317（鴻海）、2454（聯發科）或 0050（元大台灣50），挑一段大漲或大跌，依照本章的順序問自己：均線排列如何？關鍵K棒的量是均量的幾倍？有沒有缺口？KD 在哪一區？每一個進場點的停損會放在哪裡？', en:'Practise on other stocks: swap in 2317 (Hon Hai), 2454 (MediaTek) or 0050 (Yuanta Taiwan 50), pick a big rise or fall, and ask in the order of this chapter: how are the averages aligned? How many times average volume did the key candles trade? Are there gaps? Where is KD? Where would the stop go for each entry?', fr:'Entraînez-vous sur d’autres titres : 2317 (Hon Hai), 2454 (MediaTek) ou 0050 (Yuanta Taiwan 50). Choisissez une forte hausse ou baisse et posez-vous les questions de ce chapitre : alignement des moyennes ? Volume des bougies clés par rapport à la moyenne ? Gaps ? Zone du KD ? Où placer le stop à chaque entrée ?'} },
+  { type:'warn', p:{zh:'以上是事後回顧，用來學習讀圖，不是對台積電或任何股票的買賣建議。事後看每個訊號都很清楚，當下卻常同時出現互相矛盾的訊號；這正是需要事先寫好停損與部位大小的原因。', en:'This is a look back for learning to read charts, not a recommendation on TSMC or any stock. In hindsight every signal looks obvious; in real time signals often conflict, which is exactly why stops and position size must be set in advance.', fr:'Il s’agit d’une relecture a posteriori pour apprendre à lire un graphique, pas d’une recommandation sur TSMC ni sur aucun titre. Après coup, chaque signal paraît évident ; sur le moment, ils se contredisent souvent, d’où la nécessité de fixer stops et taille de position à l’avance.'} },
+]},
+
+/* ── 9. Tools ── */
 { id:'tools', i:'fa-toolbox', c:'#38bdf8',
   nav:{zh:'看盤工具', en:'Tools', fr:'Outils'},
-  eyebrow:{zh:'第八章', en:'Chapter 8', fr:'Chapitre 8'},
+  eyebrow:{zh:'第九章', en:'Chapter 9', fr:'Chapitre 9'},
   h2:{zh:'看盤工具：在哪裡看、怎麼設定', en:'Charting tools: where to look and how to set up', fr:'Outils graphiques : où regarder et comment configurer'},
   blocks:[
   { type:'table', head:[{zh:'工具', en:'Tool', fr:'Outil'}, {zh:'適合做什麼', en:'Good for', fr:'Idéal pour'}, {zh:'費用', en:'Cost', fr:'Coût'}, {zh:'實務小技巧', en:'Practical tip', fr:'Astuce'}], rows:[
@@ -476,10 +511,10 @@ const SECTIONS = [
   ]},
 ]},
 
-/* ── 9. Code ── */
+/* ── 10. Code ── */
 { id:'code', i:'fa-code', c:'#a78bfa',
   nav:{zh:'自己動手算', en:'Compute it', fr:'Le calculer'},
-  eyebrow:{zh:'第九章', en:'Chapter 9', fr:'Chapitre 9'},
+  eyebrow:{zh:'第十章', en:'Chapter 10', fr:'Chapitre 10'},
   h2:{zh:'自己動手算：Python、試算表與 Pine Script', en:'Compute it yourself: Python, spreadsheets and Pine Script', fr:'Calculez vous-même : Python, tableur et Pine Script'},
   blocks:[
   { type:'lead', p:{
@@ -548,10 +583,10 @@ alertcondition(up, "Golden cross on volume", "MA5 crossed above MA20 on 1.5x vol
   { type:'note', p:{zh:'不同軟體算出來的 KD、RSI 可能差一點點，原因通常是起始值（KD 的第一個值設 50 或直接用 RSV）、是否還原權值、以及資料長度。差異會隨天數增加而消失，不影響判讀；但做回測時要固定一種算法。', en:'KD and RSI can differ slightly between platforms, usually because of the starting value (KD seeded at 50 or at the first RSV), price adjustment and data length. The gap fades with more history and does not change the reading, but a backtest should stick to one method.', fr:'KD et RSI peuvent légèrement différer selon les logiciels, à cause de la valeur de départ (KD initialisé à 50 ou au premier RSV), de l’ajustement des cours et de la profondeur d’historique. L’écart disparaît avec le temps, mais un backtest doit garder une seule méthode.'} },
 ]},
 
-/* ── 10. Practice ── */
+/* ── 11. Practice ── */
 { id:'practice', i:'fa-clipboard-check', c:'#facc15',
   nav:{zh:'實戰與風控', en:'Practice & risk', fr:'Pratique & risque'},
-  eyebrow:{zh:'第十章', en:'Chapter 10', fr:'Chapitre 10'},
+  eyebrow:{zh:'第十一章', en:'Chapter 11', fr:'Chapitre 11'},
   h2:{zh:'實戰流程：從選股到出場，以及怎麼控制風險', en:'In practice: from screening to exit, and how to control risk', fr:'En pratique : du filtrage à la sortie, et la maîtrise du risque'},
   blocks:[
   { type:'lead', p:{
@@ -591,7 +626,7 @@ alertcondition(up, "Golden cross on volume", "MA5 crossed above MA20 on 1.5x vol
   { type:'warn', p:{zh:'技術分析適合有明確規則與停損的短中期交易。若你的目標是長期累積資產，低成本、分散的指數投資（見「投資理財」卷）通常比頻繁交易更有效率；交易成本與稅會大幅侵蝕短線報酬。', en:'Technical analysis suits short to medium-term trading with clear rules and stops. If your goal is long-term wealth, low-cost diversified index investing (see the Personal Investing volume) is usually more efficient than frequent trading; costs and tax eat heavily into short-term returns.', fr:'L’analyse technique convient au trading court et moyen terme avec des règles et des stops clairs. Pour constituer un patrimoine à long terme, l’investissement indiciel diversifié et peu coûteux (voir le volume Investir) est souvent plus efficace ; frais et impôts rongent fortement les gains de court terme.'} },
 ]},
 
-/* ── 11. Glossary ── */
+/* ── 12. Glossary ── */
 { id:'glossary', i:'fa-language', c:'#94a3b8',
   nav:{zh:'名詞表', en:'Glossary', fr:'Glossaire'},
   eyebrow:{zh:'附錄', en:'Appendix', fr:'Annexe'},
@@ -642,20 +677,20 @@ zh:{
  'doc.title':'股票技術指標 | K線、成交量與實戰工具',
  'hdr.badge':'技術分析實戰','hdr.title':'股票技術指標：K線、成交量與實戰工具',
  'intro':'技術分析不是算命，而是用價格與成交量整理出「目前誰占上風」的線索，再搭配明確的停損與部位控管，把每一筆交易變成可以檢討、可以改進的決定。這一卷從一根K棒讀起，一路到成交量、均線、型態、擺盪指標與台股特有的籌碼面，每一章都附上實務上怎麼用、在哪個工具上設定。',
- 'intro2':'第七章是可以操作的互動K線圖，所有指標都依公式即時計算，還能遮住未來一根一根練習；第九章提供 Python、Google 試算表與 TradingView 的現成程式碼；第十章整理每日流程、交易計畫範本與部位大小計算器；最後附三語名詞表。',
+ 'intro2':'第七章是可以操作的互動K線圖，所有指標都依公式即時計算，還能遮住未來一根一根練習；第八章用台積電（2330）的真實日K資料，逐日解讀兩段經典走勢；第十章提供 Python、Google 試算表與 TradingView 的現成程式碼；第十一章整理每日流程、交易計畫範本與部位大小計算器；最後附三語名詞表。',
  'footer':'本頁為技術分析教育參考，不構成任何投資建議或個股推薦。技術指標只代表機率，可能失效；投資與交易都有虧損本金的風險。手續費、交易稅與市場規則以各券商、證交所、櫃買中心、AMF 等官方公告為準。實驗室中的價格為隨機模擬，與任何真實股票無關。'
 },
 en:{
  'doc.title':'Stock indicators: candles, volume and practical tools',
  'hdr.badge':'TECHNICAL ANALYSIS IN PRACTICE','hdr.title':'Stock indicators: candles, volume and practical tools',
  'intro':'Technical analysis is not fortune-telling. It reads price and volume for clues about who currently has the upper hand, then pairs them with clear stops and position sizing so that every trade becomes a decision you can review and improve. This volume starts with a single candle and moves through volume, moving averages, chart patterns, oscillators and Taiwan’s positioning data, with each chapter showing how it is used in practice and where to set it up.',
- 'intro2':'Chapter 7 is a live candlestick chart whose indicators are computed from their formulas, with a replay mode that hides the future. Chapter 9 gives ready-to-use Python, Google Sheets and TradingView code; chapter 10 covers a daily routine, a trade plan template and a position-size calculator; a trilingual glossary closes the volume.',
+ 'intro2':'Chapter 7 is a live candlestick chart whose indicators are computed from their formulas, with a replay mode that hides the future. Chapter 8 reads two classic stretches of real TSMC (2330) daily data day by day. Chapter 10 gives ready-to-use Python, Google Sheets and TradingView code; chapter 11 covers a daily routine, a trade plan template and a position-size calculator; a trilingual glossary closes the volume.',
  'footer':'An educational reference on technical analysis; nothing here is investment advice or a recommendation of any stock. Indicators express probabilities and can fail; investing and trading can lose capital. Fees, transaction taxes and market rules are those published by your broker and by official bodies such as TWSE, TPEx and the AMF. Lab prices are random simulations unrelated to any real stock.'
 },
 fr:{
  'doc.title':'Indicateurs boursiers : bougies, volume et outils pratiques',
  'hdr.badge':'ANALYSE TECHNIQUE EN PRATIQUE','hdr.title':'Indicateurs boursiers : bougies, volume et outils pratiques',
  'intro':'L’analyse technique n’est pas de la divination. Elle lit le prix et le volume pour savoir qui a l’avantage, puis s’appuie sur des stops et une taille de position claires pour que chaque trade devienne une décision que l’on peut analyser et améliorer. Ce volume part d’une seule bougie et passe par le volume, les moyennes mobiles, les figures, les oscillateurs et les données de positionnement taïwanaises, chaque chapitre montrant l’usage concret et l’outil où le configurer.',
- 'intro2':'Le chapitre 7 propose un graphique interactif dont les indicateurs sont calculés par leurs formules, avec un mode de relecture qui masque le futur. Le chapitre 9 fournit du code prêt à l’emploi pour Python, Google Sheets et TradingView ; le chapitre 10 présente une routine quotidienne, un modèle de plan de trade et un calculateur de taille de position ; un glossaire trilingue termine le volume.',
+ 'intro2':'Le chapitre 7 propose un graphique interactif dont les indicateurs sont calculés par leurs formules, avec un mode de relecture qui masque le futur. Le chapitre 8 décrypte jour par jour deux épisodes réels de TSMC (2330). Le chapitre 10 fournit du code prêt à l’emploi pour Python, Google Sheets et TradingView ; le chapitre 11 présente une routine quotidienne, un modèle de plan de trade et un calculateur de taille de position ; un glossaire trilingue termine le volume.',
  'footer':'Référence pédagogique sur l’analyse technique ; rien ici ne constitue un conseil en investissement ni une recommandation de titre. Les indicateurs expriment des probabilités et peuvent échouer ; investir et trader comportent un risque de perte en capital. Frais, taxes et règles de marché : se référer à votre courtier et aux organismes officiels (TWSE, TPEx, AMF). Les prix du labo sont des simulations aléatoires sans lien avec une action réelle.'
 }};
