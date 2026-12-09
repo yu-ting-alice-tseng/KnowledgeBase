@@ -449,21 +449,30 @@ const SECTIONS = [
   ]},
 ]},
 
-/* ── 8. Real case: TSMC ── */
+/* ── 8. Real cases: TSMC, MediaTek, Hon Hai, LVMH ── */
 { id:'tsmc', i:'fa-microchip', c:'#f472b6',
-  nav:{zh:'台積電實例', en:'TSMC cases', fr:'Cas TSMC'},
+  nav:{zh:'個股實例', en:'Real cases', fr:'Cas réels'},
   eyebrow:{zh:'第八章', en:'Chapter 8', fr:'Chapitre 8'},
-  h2:{zh:'實戰案例：用真實資料解讀台積電（2330）的K線', en:'Real cases: reading TSMC (2330) charts with real data', fr:'Cas réels : lire les graphiques de TSMC (2330) avec de vraies données'},
+  h2:{zh:'實戰案例：用真實資料解讀台積電、聯發科、鴻海與法國 LVMH', en:'Real cases: reading TSMC, MediaTek, Hon Hai and France’s LVMH with real data', fr:'Cas réels : lire TSMC, MediaTek, Hon Hai et le français LVMH avec de vraies données'},
   blocks:[
   { type:'lead', p:{
-    zh:'台積電是台股市值最大的公司，權重約占加權指數三到四成，成交量大、資訊公開，很適合用來練習讀圖。以下兩張圖都是<strong class="text-white">證交所公布的真實日成交資料</strong>，均線、20 日均量與 KD 都由本頁依公式計算。黃色編號是關鍵的一天，下方逐日說明當時圖上看得到什麼、可以怎麼應對。建議先只看圖、自己判斷，再對照解讀。',
-    en:'TSMC is Taiwan’s largest listed company, roughly a third or more of the main index, heavily traded and widely covered, which makes it ideal for practising chart reading. Both charts below use <strong class="text-white">the Taiwan Stock Exchange’s official daily data</strong>; the moving averages, 20-day average volume and KD are computed on this page. Yellow numbers mark key days, explained below: what the chart showed then and how one might respond. Try reading the chart yourself first, then compare.',
-    fr:'TSMC est la plus grande capitalisation de Taïwan, environ un tiers ou plus de l’indice principal, très échangée et très suivie : idéale pour s’exercer. Les deux graphiques ci-dessous utilisent <strong class="text-white">les données quotidiennes officielles de la Bourse de Taïwan</strong> ; moyennes mobiles, volume moyen sur 20 jours et KD sont calculés sur cette page. Les numéros jaunes marquent les jours clés, commentés plus bas. Essayez d’abord de lire le graphique vous-même.'} },
-  { type:'case', k:'y2024' },
-  { type:'points', k:'y2024' },
-  { type:'case', k:'y2025' },
-  { type:'points', k:'y2025' },
-  { type:'h3', t:{zh:'自己查：抓任何一檔台股的官方日成交資料', en:'Look it up yourself: official daily data for any Taiwan stock', fr:'À vous : les données officielles de n’importe quelle action taïwanaise'} },
+    zh:'這一章用五段真實走勢練習讀圖：台積電兩段、聯發科、鴻海，以及一檔法國股票 LVMH。台股的圖都是<strong class="text-white">證交所公布的真實日成交資料</strong>，法股來自 <strong class="text-white">Euronext Paris</strong>；均線、20 日均量與 KD 都由本頁依公式計算。黃色編號是關鍵的一天，下方逐日說明當時圖上看得到什麼、可以怎麼應對。用上方的按鈕切換案例，建議先只看圖、自己判斷，再對照解讀。',
+    en:'This chapter practises on five real stretches: two for TSMC, one each for MediaTek and Hon Hai, and one French stock, LVMH. Taiwan charts use <strong class="text-white">the Taiwan Stock Exchange’s official daily data</strong>, the French one <strong class="text-white">Euronext Paris</strong> data; moving averages, 20-day average volume and KD are computed on this page. Yellow numbers mark key days, explained below: what the chart showed then and how one might respond. Switch cases with the buttons; try reading the chart yourself first, then compare.',
+    fr:'Ce chapitre s’exerce sur cinq épisodes réels : deux pour TSMC, un pour MediaTek, un pour Hon Hai et une action française, LVMH. Les graphiques taïwanais utilisent <strong class="text-white">les données quotidiennes officielles de la Bourse de Taïwan</strong>, le français celles d’<strong class="text-white">Euronext Paris</strong> ; moyennes mobiles, volume moyen sur 20 jours et KD sont calculés sur cette page. Les numéros jaunes marquent les jours clés, commentés plus bas. Changez de cas avec les boutons ; essayez d’abord de lire le graphique vous-même.'} },
+  { type:'h3', t:{zh:'台股：台積電、聯發科、鴻海', en:'Taiwan: TSMC, MediaTek, Hon Hai', fr:'Taïwan : TSMC, MediaTek, Hon Hai'} },
+  { type:'cases', g:'tw', keys:['y2024', 'y2025', 'mtk2025', 'hh2024'] },
+  { type:'h3', t:{zh:'法國：LVMH（巴黎泛歐交易所）', en:'France: LVMH (Euronext Paris)', fr:'France : LVMH (Euronext Paris)'} },
+  { type:'case', k:'lvmh2025' },
+  { type:'points', k:'lvmh2025' },
+  { type:'table', head:[{zh:'項目', en:'Item', fr:'Point'}, {zh:'台股', en:'Taiwan', fr:'Taïwan'}, {zh:'法股（Euronext Paris）', en:'France (Euronext Paris)', fr:'France (Euronext Paris)'}], rows:[
+    [{zh:'漲跌幅限制', en:'Daily price limit', fr:'Limite quotidienne'}, {zh:'±10%，會出現一字漲停或跌停', en:'±10%, so locked limit-up or limit-down days occur', fr:'±10 %, d’où des séances bloquées à la limite'}, {zh:'沒有；價格大幅變動時只會短暫暫停撮合', en:'None; large moves only trigger brief trading halts', fr:'Aucune ; seules de brèves interruptions en cas de forte variation'}],
+    [{zh:'成交量單位', en:'Volume unit', fr:'Unité de volume'}, {zh:'張（1 張＝1,000 股），零股另計', en:'Lots of 1,000 shares; odd lots counted separately', fr:'Lots de 1 000 actions ; lots impairs à part'}, {zh:'股', en:'Shares', fr:'Actions'}],
+    [{zh:'K線配色', en:'Candle colours', fr:'Couleurs'}, {zh:'紅漲綠跌', en:'Red up, green down', fr:'Rouge en hausse, vert en baisse'}, {zh:'綠漲紅跌', en:'Green up, red down', fr:'Vert en hausse, rouge en baisse'}],
+    [{zh:'財報公布時間', en:'Results timing', fr:'Publication des résultats'}, {zh:'多在盤後，部分在盤中', en:'Mostly after the close, some during trading', fr:'Surtout après la clôture, parfois en séance'}, {zh:'多在收盤後（17:35 之後）或開盤前，不在盤中，所以反應集中在開盤跳空', en:'Usually after the 17:35 close or before the open, not during trading, so the reaction shows up as an opening gap', fr:'Généralement après la clôture de 17 h 35 ou avant l’ouverture, pas en séance : la réaction se lit dans le gap d’ouverture'}],
+    [{zh:'交易成本', en:'Trading costs', fr:'Frais'}, {zh:'手續費 0.1425%（常有折扣）＋賣出證交稅 0.3%', en:'0.1425% commission (often discounted) plus 0.3% tax on sales', fr:'Commission de 0,1425 % (souvent remisée) et taxe de 0,3 % à la vente'}, {zh:'券商手續費＋買進時 0.4% 金融交易稅（市值超過 10 億歐元的法國公司）', en:'Broker fees plus 0.4% financial transaction tax on purchases (French companies above €1bn)', fr:'Frais de courtage et taxe sur les transactions financières de 0,4 % à l’achat (sociétés françaises de plus d’un milliard d’euros)'}],
+    [{zh:'期貨與選擇權結算日', en:'Derivatives expiry', fr:'Échéances des dérivés'}, {zh:'每月第三個星期三', en:'Third Wednesday of each month', fr:'Troisième mercredi du mois'}, {zh:'每月第三個星期五（季月量特別大）', en:'Third Friday of each month (heaviest in quarter-end months)', fr:'Troisième vendredi du mois (plus marqué en fin de trimestre)'}],
+  ]},
+  { type:'h3', t:{zh:'自己查：抓台股與法股的日資料', en:'Look it up yourself: daily data for Taiwan and French stocks', fr:'À vous : les données quotidiennes des actions taïwanaises et françaises'} },
   { type:'code', t:{zh:'Python：從證交所抓一個月的日成交資料（上市股票）', en:'Python: one month of daily data from the TWSE (listed stocks)', fr:'Python : un mois de données quotidiennes depuis la TWSE (actions cotées)'}, src:
 `import requests, pandas as pd
 
@@ -480,8 +489,23 @@ def twse_month(stock="2330", yyyymm="202504"):
 print(twse_month("2330", "202504").tail())
 # Query politely: one request every few seconds, or the site blocks you for a while.
 # OTC (TPEx) stocks are served by the TPEx website instead.` },
-  { type:'note', p:{zh:'換成其他股票練習：把代號換成 2317（鴻海）、2454（聯發科）或 0050（元大台灣50），挑一段大漲或大跌，依照本章的順序問自己：均線排列如何？關鍵K棒的量是均量的幾倍？有沒有缺口？KD 在哪一區？每一個進場點的停損會放在哪裡？', en:'Practise on other stocks: swap in 2317 (Hon Hai), 2454 (MediaTek) or 0050 (Yuanta Taiwan 50), pick a big rise or fall, and ask in the order of this chapter: how are the averages aligned? How many times average volume did the key candles trade? Are there gaps? Where is KD? Where would the stop go for each entry?', fr:'Entraînez-vous sur d’autres titres : 2317 (Hon Hai), 2454 (MediaTek) ou 0050 (Yuanta Taiwan 50). Choisissez une forte hausse ou baisse et posez-vous les questions de ce chapitre : alignement des moyennes ? Volume des bougies clés par rapport à la moyenne ? Gaps ? Zone du KD ? Où placer le stop à chaque entrée ?'} },
-  { type:'warn', p:{zh:'以上是事後回顧，用來學習讀圖，不是對台積電或任何股票的買賣建議。事後看每個訊號都很清楚，當下卻常同時出現互相矛盾的訊號；這正是需要事先寫好停損與部位大小的原因。', en:'This is a look back for learning to read charts, not a recommendation on TSMC or any stock. In hindsight every signal looks obvious; in real time signals often conflict, which is exactly why stops and position size must be set in advance.', fr:'Il s’agit d’une relecture a posteriori pour apprendre à lire un graphique, pas d’une recommandation sur TSMC ni sur aucun titre. Après coup, chaque signal paraît évident ; sur le moment, ils se contredisent souvent, d’où la nécessité de fixer stops et taille de position à l’avance.'} },
+  { type:'code', t:{zh:'Python：從 Euronext 下載法股日資料（以 LVMH 為例）', en:'Python: daily data for a French stock from Euronext (LVMH example)', fr:'Python : données quotidiennes d’une action française depuis Euronext (exemple LVMH)'}, src:
+`import io, requests, pandas as pd
+
+def euronext(isin="FR0000121014", mic="XPAR", start="2025-01-01", end="2025-07-31"):
+    # ISIN: LVMH FR0000121014, TotalEnergies FR0000120271, BNP Paribas FR0000131104
+    url = f"https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/{isin}-{mic}"
+    params = {"format": "csv", "decimal_separator": ".", "date_form": "Y-m-d",
+              "adjusted": "N", "startdate": start, "enddate": end}
+    text = requests.get(url, params=params).text
+    df = pd.read_csv(io.StringIO(text), sep=";", skiprows=3)  # 3 title lines before the header
+    df["Date"] = pd.to_datetime(df["Date"], dayfirst=True)
+    return df.sort_values("Date")[["Date", "Open", "High", "Low", "Close", "Number of Shares"]]
+
+print(euronext().tail())
+# Euronext only serves roughly the last two years of daily history.` },
+  { type:'note', p:{zh:'換成其他股票練習：台股可以試 2308（台達電）、2881（富邦金）或 0050（元大台灣50），法股可以試 TTE（TotalEnergies）或 BNP（法國巴黎銀行）。挑一段大漲或大跌，依照本章的順序問自己：均線排列如何？關鍵K棒的量是均量的幾倍？有沒有缺口？KD 在哪一區？同族群裡誰先站回季線？每一個進場點的停損會放在哪裡？', en:'Practise on other stocks: in Taiwan try 2308 (Delta Electronics), 2881 (Fubon Financial) or 0050 (Yuanta Taiwan 50); in Paris try TTE (TotalEnergies) or BNP (BNP Paribas). Pick a big rise or fall and ask in the order of this chapter: how are the averages aligned? How many times average volume did the key candles trade? Are there gaps? Where is KD? Which stock in the sector reclaimed its 60-day line first? Where would the stop go for each entry?', fr:'Entraînez-vous sur d’autres titres : à Taïwan 2308 (Delta Electronics), 2881 (Fubon Financial) ou 0050 (Yuanta Taiwan 50) ; à Paris TTE (TotalEnergies) ou BNP (BNP Paribas). Choisissez une forte hausse ou baisse et demandez-vous, dans l’ordre du chapitre : comment les moyennes sont-elles alignées ? Combien de fois le volume moyen les bougies clés ont-elles échangé ? Y a-t-il des gaps ? Où est le KD ? Quel titre du secteur a repris sa MM60 le premier ? Où placer le stop à chaque entrée ?'} },
+  { type:'warn', p:{zh:'以上是事後回顧，用來學習讀圖，不是對任何個股的買賣建議。事後看每個訊號都很清楚，當下卻常同時出現互相矛盾的訊號；這正是需要事先寫好停損與部位大小的原因。', en:'This is a look back for learning to read charts, not a recommendation on any stock. In hindsight every signal looks obvious; in real time signals often conflict, which is exactly why stops and position size must be set in advance.', fr:'Il s’agit d’une relecture a posteriori pour apprendre à lire un graphique, pas d’une recommandation sur aucun titre. Après coup, chaque signal paraît évident ; sur le moment, ils se contredisent souvent, d’où la nécessité de fixer stops et taille de position à l’avance.'} },
 ]},
 
 /* ── 9. Tools ── */
@@ -677,20 +701,20 @@ zh:{
  'doc.title':'股票技術指標 | K線、成交量與實戰工具',
  'hdr.badge':'技術分析實戰','hdr.title':'股票技術指標：K線、成交量與實戰工具',
  'intro':'技術分析不是算命，而是用價格與成交量整理出「目前誰占上風」的線索，再搭配明確的停損與部位控管，把每一筆交易變成可以檢討、可以改進的決定。這一卷從一根K棒讀起，一路到成交量、均線、型態、擺盪指標與台股特有的籌碼面，每一章都附上實務上怎麼用、在哪個工具上設定。',
- 'intro2':'第七章是可以操作的互動K線圖，所有指標都依公式即時計算，還能遮住未來一根一根練習；第八章用台積電（2330）的真實日K資料，逐日解讀兩段經典走勢；第十章提供 Python、Google 試算表與 TradingView 的現成程式碼；第十一章整理每日流程、交易計畫範本與部位大小計算器；最後附三語名詞表。',
+ 'intro2':'第七章是可以操作的互動K線圖，所有指標都依公式即時計算，還能遮住未來一根一根練習；第八章用台積電、聯發科、鴻海與法國 LVMH 的真實日K資料，逐日解讀五段走勢；第十章提供 Python、Google 試算表與 TradingView 的現成程式碼；第十一章整理每日流程、交易計畫範本與部位大小計算器；最後附三語名詞表。',
  'footer':'本頁為技術分析教育參考，不構成任何投資建議或個股推薦。技術指標只代表機率，可能失效；投資與交易都有虧損本金的風險。手續費、交易稅與市場規則以各券商、證交所、櫃買中心、AMF 等官方公告為準。實驗室中的價格為隨機模擬，與任何真實股票無關。'
 },
 en:{
  'doc.title':'Stock indicators: candles, volume and practical tools',
  'hdr.badge':'TECHNICAL ANALYSIS IN PRACTICE','hdr.title':'Stock indicators: candles, volume and practical tools',
  'intro':'Technical analysis is not fortune-telling. It reads price and volume for clues about who currently has the upper hand, then pairs them with clear stops and position sizing so that every trade becomes a decision you can review and improve. This volume starts with a single candle and moves through volume, moving averages, chart patterns, oscillators and Taiwan’s positioning data, with each chapter showing how it is used in practice and where to set it up.',
- 'intro2':'Chapter 7 is a live candlestick chart whose indicators are computed from their formulas, with a replay mode that hides the future. Chapter 8 reads two classic stretches of real TSMC (2330) daily data day by day. Chapter 10 gives ready-to-use Python, Google Sheets and TradingView code; chapter 11 covers a daily routine, a trade plan template and a position-size calculator; a trilingual glossary closes the volume.',
+ 'intro2':'Chapter 7 is a live candlestick chart whose indicators are computed from their formulas, with a replay mode that hides the future. Chapter 8 reads five real stretches day by day: TSMC, MediaTek, Hon Hai and France’s LVMH. Chapter 10 gives ready-to-use Python, Google Sheets and TradingView code; chapter 11 covers a daily routine, a trade plan template and a position-size calculator; a trilingual glossary closes the volume.',
  'footer':'An educational reference on technical analysis; nothing here is investment advice or a recommendation of any stock. Indicators express probabilities and can fail; investing and trading can lose capital. Fees, transaction taxes and market rules are those published by your broker and by official bodies such as TWSE, TPEx and the AMF. Lab prices are random simulations unrelated to any real stock.'
 },
 fr:{
  'doc.title':'Indicateurs boursiers : bougies, volume et outils pratiques',
  'hdr.badge':'ANALYSE TECHNIQUE EN PRATIQUE','hdr.title':'Indicateurs boursiers : bougies, volume et outils pratiques',
  'intro':'L’analyse technique n’est pas de la divination. Elle lit le prix et le volume pour savoir qui a l’avantage, puis s’appuie sur des stops et une taille de position claires pour que chaque trade devienne une décision que l’on peut analyser et améliorer. Ce volume part d’une seule bougie et passe par le volume, les moyennes mobiles, les figures, les oscillateurs et les données de positionnement taïwanaises, chaque chapitre montrant l’usage concret et l’outil où le configurer.',
- 'intro2':'Le chapitre 7 propose un graphique interactif dont les indicateurs sont calculés par leurs formules, avec un mode de relecture qui masque le futur. Le chapitre 8 décrypte jour par jour deux épisodes réels de TSMC (2330). Le chapitre 10 fournit du code prêt à l’emploi pour Python, Google Sheets et TradingView ; le chapitre 11 présente une routine quotidienne, un modèle de plan de trade et un calculateur de taille de position ; un glossaire trilingue termine le volume.',
+ 'intro2':'Le chapitre 7 propose un graphique interactif dont les indicateurs sont calculés par leurs formules, avec un mode de relecture qui masque le futur. Le chapitre 8 décrypte jour par jour cinq épisodes réels : TSMC, MediaTek, Hon Hai et le français LVMH. Le chapitre 10 fournit du code prêt à l’emploi pour Python, Google Sheets et TradingView ; le chapitre 11 présente une routine quotidienne, un modèle de plan de trade et un calculateur de taille de position ; un glossaire trilingue termine le volume.',
  'footer':'Référence pédagogique sur l’analyse technique ; rien ici ne constitue un conseil en investissement ni une recommandation de titre. Les indicateurs expriment des probabilités et peuvent échouer ; investir et trader comportent un risque de perte en capital. Frais, taxes et règles de marché : se référer à votre courtier et aux organismes officiels (TWSE, TPEx, AMF). Les prix du labo sont des simulations aléatoires sans lien avec une action réelle.'
 }};

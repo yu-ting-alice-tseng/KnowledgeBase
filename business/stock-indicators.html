@@ -176,7 +176,8 @@ function genMarket(seed, n = 260) {
   return B;
 }
 </script>
-<script src="stock-indicators-tsmc.js"></script>
+<script src="stock-indicators-prices.js"></script>
+<script src="stock-indicators-cases.js"></script>
 <script src="stock-indicators-data.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -397,31 +398,51 @@ function calcInit() {
 
 
 /* ═══════════════════════════════════════════════════════════
-   Real-stock case charts (TSMC, TWSE daily data)
+   Real-stock case charts (TWSE and Euronext Paris daily data)
    ═══════════════════════════════════════════════════════════ */
-let TS = null;
-function tsCalc() {
-  if (TS) return TS;
-  const B = TSMC.map(r => ({ d: r[0], v: r[1], o: r[2], h: r[3], l: r[4], c: r[5] }));
+const TSC = {};
+function tsCalc(sym) {
+  if (TSC[sym]) return TSC[sym];
+  const B = PRICES[sym].map(r => ({ d: r[0], v: r[1], o: r[2], h: r[3], l: r[4], c: r[5] }));
   const c = B.map(b => b.c), v = B.map(b => b.v);
-  TS = { B, ma5: sma(c, 5), ma20: sma(c, 20), ma60: sma(c, 60), vma: sma(v, 20), kd: kd(B, 9), hover: {} };
-  return TS;
+  return (TSC[sym] = { B, ma5: sma(c, 5), ma20: sma(c, 20), ma60: sma(c, 60), vma: sma(v, 20), kd: kd(B, 9), hover: {} });
 }
+const CASE_GROUPS = {}; // group id -> selected case key
 const CASETXT = {
-  vol:{zh:'量（張）', en:'Vol (lots)', fr:'Vol (lots)'}, vma:{zh:'20 日均量', en:'20-day avg', fr:'moy. 20 j'},
+  vol:{zh:'量（張）', en:'Vol (lots)', fr:'Vol (lots)'}, volS:{zh:'量（股）', en:'Vol (shares)', fr:'Vol (actions)'}, vma:{zh:'20 日均量', en:'20-day avg', fr:'moy. 20 j'},
   src:{zh:'資料：臺灣證券交易所個股日成交資訊（未還原權值）。滑鼠移到圖上看當天數值，編號對應下方解讀。', en:'Data: Taiwan Stock Exchange daily trading data (not dividend-adjusted). Hover for a day’s values; numbers match the notes below.', fr:'Données : Bourse de Taïwan, séances quotidiennes (cours non ajustés). Survolez pour lire les valeurs ; les numéros renvoient aux notes ci-dessous.'},
+  srcEU:{zh:'資料：Euronext Paris 歷史價格（未還原權值，量以股計）。Euronext 網站只提供最近約兩年的日資料，所以季線從 3 月初才開始出現。滑鼠移到圖上看當天數值，編號對應下方解讀。', en:'Data: Euronext Paris historical prices (not dividend-adjusted, volume in shares). Euronext only serves about two years of daily data, so the 60-day line starts in early March. Hover for a day’s values; numbers match the notes below.', fr:'Données : historique Euronext Paris (cours non ajustés, volume en actions). Euronext ne fournit qu’environ deux ans de données quotidiennes, d’où une MM60 qui ne commence qu’en mars. Survolez pour lire les valeurs ; les numéros renvoient aux notes ci-dessous.'},
+  pick:{zh:'選擇案例', en:'Choose a case', fr:'Choisir un cas'},
 };
+const caseVol = C => t(C.unit === 'shares' ? CASETXT.volS : CASETXT.vol);
+function caseTabs(g, keys) {
+  const cur = CASE_GROUPS[g] || keys[0];
+  return `<div class="flex flex-wrap gap-2" role="tablist" aria-label="${t(CASETXT.pick)}">` + keys.map(k =>
+    `<button type="button" role="tab" aria-selected="${k === cur}" onclick="caseSelect('${g}','${k}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${k === cur ? 'bg-pink-400 text-slate-950 border-pink-400' : 'text-slate-300 border-white/15 hover:border-pink-300'}">${t(CASES[k].tab)}</button>`).join('') + `</div>`;
+}
+function caseGroupHTML(g, keys, s) {
+  const k = CASE_GROUPS[g] || keys[0];
+  return `<div id="case-group-${g}" class="space-y-5">${caseTabs(g, keys)}${caseHTML(k)}${BLOCK.points({ k }, s)}</div>`;
+}
+function caseSelect(g, k) {
+  CASE_GROUPS[g] = k;
+  const sec = SECTIONS.find(x => x.blocks && x.blocks.some(b => b.type === 'cases' && b.g === g));
+  const b = sec.blocks.find(b => b.type === 'cases' && b.g === g);
+  document.getElementById('case-group-' + g).outerHTML = caseGroupHTML(g, b.keys, sec);
+  document.querySelectorAll('#case-group-' + g + ' .reveal').forEach(el => el.classList.add('in'));
+  caseDraw(k, null);
+}
 function caseHTML(k) {
   const C = CASES[k];
   return `<div class="space-y-4"><h3 class="text-base font-black text-white">${t(C.title)}</h3>
     <p class="text-slate-300 leading-relaxed text-sm">${t(C.lead)}</p>
     <div class="dia-box reveal"><div id="case-read-${k}" class="text-xs text-slate-300 mb-2 min-h-[2.5rem] leading-relaxed"></div>
       <div id="case-svg-${k}" class="touch-pan-y"></div>
-      <p class="text-xs text-slate-500 mt-3 leading-relaxed">${t(CASETXT.src)}</p></div></div>`;
+      <p class="text-xs text-slate-500 mt-3 leading-relaxed">${t(C.unit === 'shares' ? CASETXT.srcEU : CASETXT.src)}</p></div></div>`;
 }
 function caseDraw(k, hover) {
   const host = document.getElementById('case-svg-' + k); if (!host) return;
-  const T = tsCalc(), B = T.B, C = CASES[k];
+  const C = CASES[k], T = tsCalc(C.sym), B = T.B;
   const start = B.findIndex(b => b.d >= C.from), end = B.findIndex(b => b.d > C.to) < 0 ? B.length : B.findIndex(b => b.d > C.to);
   const N = end - start, W = 1000, P = { l: 10, r: 70 }, pw = W - P.l - P.r, slot = pw / N;
   const y0 = 16, h1 = 300, g = 30, h2 = 80, h3 = 90, y1 = y0 + h1 + g, y2 = y1 + h2 + 16, H = y2 + h3 + 10;
@@ -429,7 +450,7 @@ function caseDraw(k, hover) {
   let lo = Infinity, hi = -Infinity, vmax = 0;
   for (let i = start; i < end; i++) { lo = Math.min(lo, B[i].l); hi = Math.max(hi, B[i].h); vmax = Math.max(vmax, B[i].v);
     [T.ma5[i], T.ma20[i], T.ma60[i]].forEach(v => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }
-  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad * 2.2; // extra headroom keeps top markers clear of the legend
   const Y = v => y0 + (hi - v) / (hi - lo) * h1, YV = v => y1 + h2 - v / vmax * h2, YK = v => y2 + (100 - v) / 100 * h3;
   const line = (arr, f, col, w = 1.6) => { let d = '', pen = false;
     for (let i = start; i < end; i++) { const v = arr[i]; if (v == null) { pen = false; continue; }
@@ -451,7 +472,7 @@ function caseDraw(k, hover) {
     s += `<rect x="${(x - bw / 2).toFixed(1)}" y="${YV(b.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y1 + h2 - YV(b.v)).toFixed(1)}" fill="${col}" fill-opacity="0.55"/>`; }
   s += line(T.ma5, Y, '#fbbf24') + line(T.ma20, Y, '#22d3ee') + line(T.ma60, Y, '#e879f9') + line(T.vma, YV, '#fbbf24', 1.3);
   s += `<text x="${P.l + 4}" y="${y0 + 12}" class="sub" style="font-weight:800"><tspan fill="#fbbf24">■ MA5</tspan>  <tspan fill="#22d3ee">■ MA20</tspan>  <tspan fill="#e879f9">■ MA60</tspan></text>`;
-  s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y1 + h2}" y2="${y1 + h2}" class="grid"/><text x="${W - P.r + 6}" y="${y1 + 12}" class="sub">${t(CASETXT.vol)}</text>`;
+  s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y1 + h2}" y2="${y1 + h2}" class="grid"/><text x="${W - P.r + 6}" y="${y1 + 12}" class="sub">${caseVol(C)}</text>`;
   [80, 20].forEach(v => s += `<line x1="${P.l}" x2="${W - P.r}" y1="${YK(v)}" y2="${YK(v)}" class="grid"/><text x="${W - P.r + 6}" y="${YK(v) + 4}" class="sub">${v}</text>`);
   s += line(T.kd.K, YK, '#fbbf24') + line(T.kd.D, YK, '#22d3ee') + `<text x="${P.l + 4}" y="${y2 + 12}" class="sub">KD (9,3,3)</text>`;
   C.points.forEach((p, n) => { const i = B.findIndex(b => b.d === p.d); if (i < start || i >= end) return;
@@ -463,10 +484,12 @@ function caseDraw(k, hover) {
   const pick = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; return Math.min(end - 1, Math.max(start, start + Math.floor((x - P.l) / slot))); };
   svg.onpointermove = e => { const i = pick(e); if (i !== T.hover[k]) { T.hover[k] = i; caseDraw(k, i); } };
   svg.onpointerleave = () => { T.hover[k] = null; caseDraw(k, null); };
-  const i = hover != null ? hover : end - 1, b = B[i], pc = B[i - 1].c, ch = (b.c / pc - 1) * 100, f = v => v == null ? '–' : NF().format(Math.round(v));
+  const i = hover != null ? hover : end - 1, b = B[i], pc = B[i - 1].c, ch = (b.c / pc - 1) * 100,
+    f = v => v == null ? '–' : new Intl.NumberFormat(LOC(), { maximumFractionDigits: b.c < 1000 ? 2 : 0 }).format(v),
+    fv = v => v == null ? '–' : NF().format(Math.round(v));
   document.getElementById('case-read-' + k).innerHTML =
-    `<b class="text-white">${b.d}</b>　${t(LABTXT.o)} ${f(b.o)}　${t(LABTXT.h)} ${f(b.h)}　${t(LABTXT.l)} ${f(b.l)}　${t(LABTXT.c)} <b style="color:${ch >= 0 ? C_UP() : C_DN()}">${f(b.c)}（${ch >= 0 ? '+' : ''}${NF(2).format(ch)}%）</b>　${t(CASETXT.vol)} ${NF().format(b.v)}（${t(CASETXT.vma)} ${f(T.vma[i])}）<br>` +
-    `<span class="text-amber-300">MA5 ${f(T.ma5[i])}</span>　<span class="text-cyan-300">MA20 ${f(T.ma20[i])}</span>　<span class="text-fuchsia-300">MA60 ${f(T.ma60[i])}</span>　K ${f(T.kd.K[i])}　D ${f(T.kd.D[i])}`;
+    `<b class="text-white">${b.d}</b>　${t(LABTXT.o)} ${f(b.o)}　${t(LABTXT.h)} ${f(b.h)}　${t(LABTXT.l)} ${f(b.l)}　${t(LABTXT.c)} <b style="color:${ch >= 0 ? C_UP() : C_DN()}">${f(b.c)}（${ch >= 0 ? '+' : ''}${NF(2).format(ch)}%）</b>　${caseVol(C)} ${NF().format(b.v)}（${t(CASETXT.vma)} ${fv(T.vma[i])}）<br>` +
+    `<span class="text-amber-300">MA5 ${f(T.ma5[i])}</span>　<span class="text-cyan-300">MA20 ${f(T.ma20[i])}</span>　<span class="text-fuchsia-300">MA60 ${f(T.ma60[i])}</span>　K ${fv(T.kd.K[i])}　D ${fv(T.kd.D[i])}`;
 }
 function caseInit() { Object.keys(CASES).forEach(k => caseDraw(k, null)); }
 
@@ -492,6 +515,7 @@ const BLOCK = {
   lab:  () => labHTML(),
   calc: () => calcHTML(),
   case: (b) => caseHTML(b.k),
+  cases: (b, s) => caseGroupHTML(b.g, b.keys, s),
   points:(b, s) => BLOCK.steps({ items: CASES[b.k].points }, s) + `<p class="text-sm text-slate-300 leading-relaxed rounded-2xl p-4 border" style="background:${s.c}0f;border-color:${s.c}40"><i class="fa-solid fa-lightbulb mr-2" style="color:${s.c}"></i>${t(CASES[b.k].lesson)}</p>`,
   code: (b, s) => `<div class="reveal">${b.t ? `<p class="text-xs font-bold mb-2" style="color:${s.c}"><i class="fa-solid fa-code mr-1.5"></i>${t(b.t)}</p>` : ''}<pre class="code"><code>${hiCode(b.src)}</code></pre></div>`,
   cards:(b, s) => `<div class="${COLS[b.cols || 3]}">` + b.items.map((c, n) => `
