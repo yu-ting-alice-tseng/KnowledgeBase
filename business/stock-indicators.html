@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>股票技術指標 | K線、成交量與實戰工具</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=Noto+Serif+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Nunito', 'Noto Serif TC', 'sans-serif'] } } } }
+</script>
+<style>
+  body {
+    background-color: #06090b;
+    background-image:
+      radial-gradient(at 0% 0%,   rgba(34,211,238,0.08) 0px, transparent 42%),
+      radial-gradient(at 100% 0%, rgba(20,184,166,0.06) 0px, transparent 42%),
+      radial-gradient(at 50% 100%,rgba(248,113,113,0.04) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+  .gradient-border { position: relative; }
+  .gradient-border::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: linear-gradient(to bottom right, rgba(255,255,255,0.08), rgba(255,255,255,0.01));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  }
+  .table-scroll::-webkit-scrollbar, pre::-webkit-scrollbar { height: 8px; }
+  .table-scroll::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.25); border-radius: 8px; }
+
+  .dg { display:block; width:100%; height:auto; }
+  .dg text { font-family: Nunito, 'Noto Serif TC', sans-serif; }
+  .dg .lab  { fill:#67e8f9; font-size:15px; font-weight:800; }
+  .dg .sub  { fill:#94a3b8; font-size:13px; }
+  .dg .val  { fill:#f1f5f9; font-size:13px; font-weight:800; }
+  .dg .grid { stroke: rgba(148,163,184,0.16); stroke-width:1; }
+  .dia-box { background:#0a1013; border:1px solid rgba(148,163,184,0.14); border-radius:1rem; padding:1rem; }
+
+  pre.code { background:#05080a; border:1px solid rgba(148,163,184,0.16); border-radius:1rem; padding:1rem 1.1rem;
+             overflow-x:auto; font-size:12.5px; line-height:1.65; color:#cbd5e1;
+             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code .cm { color:#64748b; }
+
+  .lab-ctl { display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .7rem; border-radius:.6rem;
+             background:#0f172a; border:1px solid #1e293b; font-size:12px; font-weight:700; color:#cbd5e1; cursor:pointer; user-select:none; }
+  .lab-ctl:hover { border-color:#334155; }
+  .lab-ctl input { accent-color:#22d3ee; }
+  .lab-in { background:#0b1215; border:1px solid #1e293b; border-radius:.6rem; padding:.45rem .65rem; color:#f1f5f9;
+            font-weight:700; font-size:14px; width:100%; }
+  .lab-in:focus { outline:none; border-color:#22d3ee; }
+  input[type=range] { accent-color:#22d3ee; }
+
+  .reveal { opacity: 0; transform: translateY(12px); }
+  .reveal.in { opacity: 1; transform: none;
+               transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal.in { opacity:1; transform:none; transition:none; }
+  }
+</style>
+</head>
+<body class="text-slate-200 font-sans min-h-screen pb-16 overflow-x-hidden antialiased selection:bg-cyan-500 selection:text-white">
+
+<div style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;">
+  <div style="position:absolute;width:620px;height:620px;top:-220px;left:-160px;background:radial-gradient(circle,rgba(34,211,238,0.12) 0%,transparent 70%);border-radius:50%;filter:blur(100px);"></div>
+  <div style="position:absolute;width:520px;height:520px;top:-120px;right:-110px;background:radial-gradient(circle,rgba(20,184,166,0.10) 0%,transparent 70%);border-radius:50%;filter:blur(100px);"></div>
+</div>
+
+<header class="border-b border-slate-900/80 bg-[#06090b]/85 backdrop-blur-md sticky top-0 z-50 px-4 py-4 md:px-8">
+  <div class="max-w-[1760px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-teal-500 to-rose-500 rounded-xl blur opacity-70 animate-pulse"></div>
+        <div class="relative bg-[#06090b] p-2.5 rounded-xl border border-slate-800">
+          <i class="fa-solid fa-chart-line text-cyan-400 text-xl"></i>
+        </div>
+      </div>
+      <div>
+        <span data-i18n="hdr.badge" class="px-2 py-0.5 text-[9px] font-bold tracking-widest text-cyan-400 uppercase bg-cyan-500/10 rounded-full border border-cyan-500/20"></span>
+        <h1 data-i18n="hdr.title" class="text-xl md:text-2xl font-black bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent tracking-tight"></h1>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex p-1 bg-slate-900 border border-slate-800 rounded-xl gap-1 shrink-0">
+        <button onclick="setLanguage('zh')" id="lang-zh" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-slate-200">繁中</button>
+        <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-slate-200">EN</button>
+        <button onclick="setLanguage('fr')" id="lang-fr" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-slate-200">FR</button>
+      </div>
+      <nav id="nav" class="flex flex-wrap gap-2 text-xs"></nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1760px] mx-auto px-4 md:px-8 mt-10 space-y-12 relative z-10">
+
+  <section class="gradient-border bg-slate-950/40 rounded-3xl p-6 md:p-10 border border-slate-900 shadow-2xl">
+    <p data-i18n="intro" class="text-slate-300 leading-relaxed"></p>
+    <p data-i18n="intro2" class="text-slate-400 leading-relaxed mt-4 text-sm"></p>
+  </section>
+
+  <div id="sections" class="space-y-12"></div>
+
+  <footer class="pt-6 border-t border-slate-900">
+    <p data-i18n="footer" class="text-xs text-slate-600 leading-relaxed"></p>
+  </footer>
+</main>
+
+<script>
+let LANG = 'zh';
+function t(o){ if(o==null) return ''; if(typeof o==='string') return o; return o[LANG]||o.en||o.zh||''; }
+const LOC = () => LANG === 'zh' ? 'zh-TW' : LANG === 'fr' ? 'fr-FR' : 'en-US';
+const NF  = (d = 0) => new Intl.NumberFormat(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* Up/down colours. Taiwan, mainland China, Japan and Korea draw rising candles red;
+   Europe and the US draw them green. Default follows the language; the lab can flip it. */
+let UP_RED = null;
+const upRed = () => UP_RED === null ? LANG === 'zh' : UP_RED;
+const C_UP = () => upRed() ? '#ef4444' : '#22c55e';
+const C_DN = () => upRed() ? '#22c55e' : '#ef4444';
+
+/* ═══════════════════════════════════════════════════════════
+   Indicator maths: every line in the lab and the diagrams
+   comes from these functions. Index i only uses bars ≤ i.
+   ═══════════════════════════════════════════════════════════ */
+function sma(a, n) { const o = Array(a.length).fill(null); let s = 0;
+  for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; }
+function ema(a, n) { const o = Array(a.length).fill(null), k = 2 / (n + 1); let p = null;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] == null) continue;
+    if (p == null) { // seed with the SMA of the first n valid values
+      const start = a.findIndex(v => v != null); if (i - start + 1 < n) continue;
+      p = a.slice(i - n + 1, i + 1).reduce((x, y) => x + y, 0) / n;
+    } else p = a[i] * k + p * (1 - k);
+    o[i] = p; } return o; }
+function stdev(a, n, m) { const o = Array(a.length).fill(null);
+  for (let i = n - 1; i < a.length; i++) { let s = 0; for (let j = i - n + 1; j <= i; j++) s += (a[j] - m[i]) ** 2; o[i] = Math.sqrt(s / n); } return o; }
+function rsi(c, n = 14) { const o = Array(c.length).fill(null); let g = 0, l = 0;
+  for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+  return o; }
+function kd(B, n = 9) { const K = Array(B.length).fill(null), D = Array(B.length).fill(null); let k = 50, d = 50;
+  for (let i = n - 1; i < B.length; i++) { let hh = -Infinity, ll = Infinity;
+    for (let j = i - n + 1; j <= i; j++) { hh = Math.max(hh, B[j].h); ll = Math.min(ll, B[j].l); }
+    const rsv = hh === ll ? 50 : (B[i].c - ll) / (hh - ll) * 100;
+    k = k * 2 / 3 + rsv / 3; d = d * 2 / 3 + k / 3; K[i] = k; D[i] = d; }
+  return { K, D }; }
+function macd(c) { const e12 = ema(c, 12), e26 = ema(c, 26);
+  const dif = c.map((_, i) => e12[i] == null || e26[i] == null ? null : e12[i] - e26[i]);
+  const sig = ema(dif, 9); const osc = dif.map((v, i) => v == null || sig[i] == null ? null : v - sig[i]);
+  return { dif, sig, osc }; }
+function atr(B, n = 14) { const o = Array(B.length).fill(null); let a = 0;
+  for (let i = 1; i < B.length; i++) { const tr = Math.max(B[i].h - B[i].l, Math.abs(B[i].h - B[i - 1].c), Math.abs(B[i].l - B[i - 1].c));
+    if (i <= n) { a += tr; if (i === n) { a /= n; o[i] = a; } } else { a = (a * (n - 1) + tr) / n; o[i] = a; } }
+  return o; }
+function obv(B) { const o = [0]; for (let i = 1; i < B.length; i++) o.push(o[i - 1] + (B[i].c > B[i - 1].c ? B[i].v : B[i].c < B[i - 1].c ? -B[i].v : 0)); return o; }
+
+/* Seeded synthetic market: regime-switching drift, volume swells on big moves. */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function genMarket(seed, n = 260) {
+  const r = mulberry32(seed), B = []; let c = 100, drift = 0, vol = 0.017;
+  for (let i = 0; i < n; i++) {
+    if (i % 35 === 0 || r() < 0.025) { drift = (r() - 0.48) * 0.007; vol = 0.012 + r() * 0.012; }
+    const o = c * (1 + gauss(r) * vol * 0.25);
+    const cl = o * (1 + drift + gauss(r) * vol);
+    const h = Math.max(o, cl) * (1 + Math.abs(gauss(r)) * vol * 0.45);
+    const l = Math.min(o, cl) * (1 - Math.abs(gauss(r)) * vol * 0.45);
+    const v = Math.round(2500 * (1 + 2.2 * Math.abs(cl / c - 1) / vol) * (0.65 + 0.7 * r()));
+    const R = x => Math.round(x * 100) / 100;
+    B.push({ o: R(o), h: R(h), l: R(l), c: R(cl), v }); c = cl;
+  }
+  return B;
+}
+</script>
+<script src="stock-indicators-data.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   Interactive chart lab
+   ═══════════════════════════════════════════════════════════ */
+const LAB = { seed: 7, bars: null, end: 200, win: 120, ma: true, bb: false, sig: true, osc: 'kd', calc: null };
+function labCalc() {
+  const B = LAB.bars, c = B.map(b => b.c), v = B.map(b => b.v), mid = sma(c, 20), sd = stdev(c, 20, mid);
+  LAB.calc = { ma5: sma(c, 5), ma20: mid, ma60: sma(c, 60), up: mid.map((m, i) => m == null ? null : m + 2 * sd[i]),
+    dn: mid.map((m, i) => m == null ? null : m - 2 * sd[i]), vma: sma(v, 5), rsi: rsi(c, 14), kd: kd(B, 9), macd: macd(c) };
+}
+function labNew(seed) { LAB.seed = seed; LAB.bars = genMarket(seed); LAB.end = 200; labCalc(); }
+
+function labHTML() {
+  if (!LAB.bars) labNew(LAB.seed);
+  const L = LABTXT;
+  const osc = ['kd', 'rsi', 'macd'].map(k => `<option value="${k}" ${LAB.osc === k ? 'selected' : ''}>${t(L.osc[k])}</option>`).join('');
+  return `<div class="dia-box reveal" id="lab">
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <label class="lab-ctl"><input type="checkbox" id="lab-ma" ${LAB.ma ? 'checked' : ''}> ${t(L.ma)}</label>
+      <label class="lab-ctl"><input type="checkbox" id="lab-bb" ${LAB.bb ? 'checked' : ''}> ${t(L.bb)}</label>
+      <label class="lab-ctl"><input type="checkbox" id="lab-sig" ${LAB.sig ? 'checked' : ''}> ${t(L.sig)}</label>
+      <label class="lab-ctl">${t(L.oscL)} <select id="lab-osc" class="bg-transparent outline-none">${osc}</select></label>
+      <button class="lab-ctl" id="lab-color"><i class="fa-solid fa-palette"></i> ${upRed() ? t(L.colTW) : t(L.colIntl)}</button>
+      <button class="lab-ctl" id="lab-new"><i class="fa-solid fa-shuffle"></i> ${t(L.newMkt)}</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mb-3 text-xs text-slate-400">
+      <span class="font-bold text-cyan-300"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${t(L.replay)}</span>
+      <input type="range" id="lab-end" min="140" max="${LAB.bars.length}" value="${LAB.end}" class="flex-1 min-w-[160px]">
+      <button class="lab-ctl" id="lab-step"><i class="fa-solid fa-forward-step"></i> ${t(L.step)}</button>
+      <span id="lab-day" class="font-bold text-slate-300"></span>
+    </div>
+    <div id="lab-read" class="text-xs text-slate-300 mb-2 min-h-[2.5rem] leading-relaxed"></div>
+    <div id="lab-svg" class="relative touch-pan-y"></div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">${t(L.note)}</p>
+  </div>`;
+}
+
+function labDraw(hover) {
+  const host = document.getElementById('lab-svg'); if (!host) return;
+  const B = LAB.bars, C = LAB.calc, L = LABTXT;
+  const end = LAB.end, start = Math.max(0, end - LAB.win), N = end - start;
+  const W = 1000, P = { l: 10, r: 70 }, pw = W - P.l - P.r, slot = pw / N;
+  const y0 = 10, h1 = 300, g = 14, h2 = 80, h3 = 110, y1 = y0 + h1 + g, y2 = y1 + h2 + g, H = y2 + h3 + 24;
+  const X = i => P.l + (i - start + 0.5) * slot;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = start; i < end; i++) {
+    lo = Math.min(lo, B[i].l); hi = Math.max(hi, B[i].h);
+    const xs = [];
+    if (LAB.ma) xs.push(C.ma5[i], C.ma20[i], C.ma60[i]);
+    if (LAB.bb) xs.push(C.up[i], C.dn[i]);
+    xs.forEach(v => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const Y = v => y0 + (hi - v) / (hi - lo) * h1;
+  let vmax = 0; for (let i = start; i < end; i++) vmax = Math.max(vmax, B[i].v);
+  const YV = v => y1 + h2 - v / vmax * h2;
+  const line = (arr, f, col, w = 1.6, dash = '') => { let d = '', pen = false;
+    for (let i = start; i < end; i++) { const v = arr[i]; if (v == null) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + f(v).toFixed(1); pen = true; }
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`; };
+
+  let s = '';
+  // price grid
+  const stepP = niceStep((hi - lo) / 5);
+  for (let v = Math.ceil(lo / stepP) * stepP; v <= hi; v += stepP)
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${W - P.r + 6}" y="${Y(v) + 4}" class="sub">${NF(stepP < 1 ? 1 : 0).format(v)}</text>`;
+  // bollinger band
+  if (LAB.bb) {
+    let d = '', first = true;
+    for (let i = start; i < end; i++) if (C.up[i] != null) { d += (first ? 'M' : 'L') + X(i).toFixed(1) + ' ' + Y(C.up[i]).toFixed(1); first = false; }
+    for (let i = end - 1; i >= start; i--) if (C.dn[i] != null) d += 'L' + X(i).toFixed(1) + ' ' + Y(C.dn[i]).toFixed(1);
+    s += `<path d="${d}Z" fill="#a78bfa" fill-opacity="0.08"/>` + line(C.up, Y, '#a78bfa', 1.2, '5 4') + line(C.dn, Y, '#a78bfa', 1.2, '5 4');
+    if (!LAB.ma) s += line(C.ma20, Y, '#a78bfa', 1.2);
+  }
+  // candles
+  const bw = Math.max(1.5, slot * 0.62);
+  for (let i = start; i < end; i++) {
+    const b = B[i], col = b.c >= b.o ? C_UP() : C_DN(), x = X(i);
+    const top = Y(Math.max(b.o, b.c)), bot = Y(Math.min(b.o, b.c));
+    s += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1.2"/>`;
+    s += `<rect x="${(x - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, bot - top).toFixed(1)}" fill="${col}"/>`;
+  }
+  if (LAB.ma) s += line(C.ma5, Y, '#fbbf24') + line(C.ma20, Y, '#22d3ee') + line(C.ma60, Y, '#e879f9');
+  // MA5 / MA20 crosses
+  if (LAB.sig) for (let i = Math.max(start, 1); i < end; i++) {
+    const a0 = C.ma5[i - 1], b0 = C.ma20[i - 1], a1 = C.ma5[i], b1 = C.ma20[i];
+    if ([a0, b0, a1, b1].some(v => v == null)) continue;
+    if (a0 <= b0 && a1 > b1) s += `<path d="M${X(i)} ${Y(B[i].l) + 8} l-6 10 h12 Z" fill="#facc15"/>`;
+    if (a0 >= b0 && a1 < b1) s += `<path d="M${X(i)} ${Y(B[i].h) - 8} l-6 -10 h12 Z" fill="#94a3b8"/>`;
+  }
+  // volume pane
+  s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y1 + h2}" y2="${y1 + h2}" class="grid"/>`;
+  s += `<text x="${W - P.r + 6}" y="${y1 + 12}" class="sub">${t(L.vol)}</text>`;
+  for (let i = start; i < end; i++) {
+    const b = B[i], col = b.c >= b.o ? C_UP() : C_DN();
+    s += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${YV(b.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y1 + h2 - YV(b.v)).toFixed(1)}" fill="${col}" fill-opacity="0.55"/>`;
+  }
+  s += line(C.vma, YV, '#fbbf24', 1.3);
+  // oscillator pane
+  let o3 = '';
+  if (LAB.osc === 'kd' || LAB.osc === 'rsi') {
+    const Yo = v => y2 + (100 - v) / 100 * h3;
+    const [hiL, loL] = LAB.osc === 'kd' ? [80, 20] : [70, 30];
+    o3 += `<rect x="${P.l}" y="${Yo(100)}" width="${pw}" height="${Yo(hiL) - Yo(100)}" fill="#f87171" fill-opacity="0.07"/>`;
+    o3 += `<rect x="${P.l}" y="${Yo(loL)}" width="${pw}" height="${Yo(0) - Yo(loL)}" fill="#4ade80" fill-opacity="0.07"/>`;
+    [hiL, 50, loL].forEach(v => o3 += `<line x1="${P.l}" x2="${W - P.r}" y1="${Yo(v)}" y2="${Yo(v)}" class="grid"/><text x="${W - P.r + 6}" y="${Yo(v) + 4}" class="sub">${v}</text>`);
+    if (LAB.osc === 'kd') o3 += line(C.kd.K, Yo, '#fbbf24') + line(C.kd.D, Yo, '#22d3ee');
+    else o3 += line(C.rsi, Yo, '#e879f9');
+  } else {
+    const M = C.macd; let m = 0;
+    for (let i = start; i < end; i++) [M.dif[i], M.sig[i], M.osc[i]].forEach(v => { if (v != null) m = Math.max(m, Math.abs(v)); });
+    m = m || 1; const Yo = v => y2 + h3 / 2 - v / m * (h3 / 2 - 4);
+    o3 += `<line x1="${P.l}" x2="${W - P.r}" y1="${Yo(0)}" y2="${Yo(0)}" class="grid"/><text x="${W - P.r + 6}" y="${Yo(0) + 4}" class="sub">0</text>`;
+    for (let i = start; i < end; i++) { const v = M.osc[i]; if (v == null) continue;
+      o3 += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Math.min(Yo(v), Yo(0)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.abs(Yo(v) - Yo(0)).toFixed(1)}" fill="${v >= 0 ? C_UP() : C_DN()}" fill-opacity="0.55"/>`; }
+    o3 += line(M.dif, Yo, '#fbbf24') + line(M.sig, Yo, '#22d3ee');
+  }
+  s += o3 + `<text x="${P.l + 4}" y="${y2 + 14}" class="sub">${t(L.osc[LAB.osc])}</text>`;
+  // legend
+  let lg = '';
+  if (LAB.ma) lg += `<tspan fill="#fbbf24">■ MA5</tspan>  <tspan fill="#22d3ee">■ MA20</tspan>  <tspan fill="#e879f9">■ MA60</tspan>  `;
+  if (LAB.bb) lg += `<tspan fill="#a78bfa">■ BB(20,2)</tspan>`;
+  s += `<text x="${P.l + 4}" y="${y0 + 14}" class="sub" style="font-weight:800">${lg}</text>`;
+  // crosshair
+  if (hover != null && hover >= start && hover < end) {
+    s += `<line x1="${X(hover)}" x2="${X(hover)}" y1="${y0}" y2="${y2 + h3}" stroke="#e2e8f0" stroke-opacity="0.35" stroke-dasharray="3 3"/>`;
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(B[hover].c)}" y2="${Y(B[hover].c)}" stroke="#e2e8f0" stroke-opacity="0.25" stroke-dasharray="3 3"/>`;
+  }
+  host.innerHTML = `<svg class="dg" id="lab-g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(L.aria)}">${s}
+    <rect x="${P.l}" y="${y0}" width="${pw}" height="${H - y0}" fill="transparent"/></svg>`;
+  const svg = document.getElementById('lab-g');
+  const pick = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+    return Math.min(end - 1, Math.max(start, start + Math.floor((x - P.l) / slot))); };
+  svg.onpointermove = e => { const i = pick(e); if (i !== LAB.hover) { LAB.hover = i; labDraw(i); } };
+  svg.onpointerleave = () => { LAB.hover = null; labDraw(null); };
+  labReadout(hover != null ? hover : end - 1);
+  document.getElementById('lab-day').textContent = `${t(L.day)} ${end} / ${B.length}`;
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function labReadout(i) {
+  const B = LAB.bars, C = LAB.calc, L = LABTXT, b = B[i], prev = i ? B[i - 1].c : b.o, ch = (b.c / prev - 1) * 100;
+  const f = v => v == null ? '–' : NF(2).format(v), col = ch >= 0 ? C_UP() : C_DN();
+  let osc = '';
+  if (LAB.osc === 'kd') osc = `K ${f(C.kd.K[i])}　D ${f(C.kd.D[i])}`;
+  else if (LAB.osc === 'rsi') osc = `RSI14 ${f(C.rsi[i])}`;
+  else osc = `DIF ${f(C.macd.dif[i])}　MACD ${f(C.macd.sig[i])}　OSC ${f(C.macd.osc[i])}`;
+  document.getElementById('lab-read').innerHTML =
+    `<b class="text-white">${t(L.day)} ${i + 1}</b>　${t(L.o)} ${f(b.o)}　${t(L.h)} ${f(b.h)}　${t(L.l)} ${f(b.l)}　${t(L.c)} <b style="color:${col}">${f(b.c)}（${ch >= 0 ? '+' : ''}${NF(2).format(ch)}%）</b>　${t(L.vol)} ${NF().format(b.v)} ${t(L.lots)}<br>` +
+    `<span class="text-amber-300">MA5 ${f(C.ma5[i])}</span>　<span class="text-cyan-300">MA20 ${f(C.ma20[i])}</span>　<span class="text-fuchsia-300">MA60 ${f(C.ma60[i])}</span>　<span class="text-violet-300">BB ${f(C.dn[i])} ~ ${f(C.up[i])}</span>　${osc}`;
+}
+function labInit() {
+  if (!document.getElementById('lab')) return;
+  if (!LAB.bars) labNew(LAB.seed);
+  const on = (id, ev, fn) => { const e = document.getElementById(id); if (e) e[ev] = fn; };
+  on('lab-ma', 'onchange', e => { LAB.ma = e.target.checked; labDraw(); });
+  on('lab-bb', 'onchange', e => { LAB.bb = e.target.checked; labDraw(); });
+  on('lab-sig', 'onchange', e => { LAB.sig = e.target.checked; labDraw(); });
+  on('lab-osc', 'onchange', e => { LAB.osc = e.target.value; labDraw(); });
+  on('lab-end', 'oninput', e => { LAB.end = +e.target.value; labDraw(); });
+  on('lab-step', 'onclick', () => { if (LAB.end < LAB.bars.length) { LAB.end++; document.getElementById('lab-end').value = LAB.end; labDraw(); } });
+  on('lab-new', 'onclick', () => { labNew(1 + Math.floor(Math.random() * 1e6)); document.getElementById('lab-end').value = LAB.end; labDraw(); });
+  on('lab-color', 'onclick', () => { UP_RED = !upRed(); rerender(); });
+  labDraw();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Position-size calculator (Taiwan cost defaults)
+   ═══════════════════════════════════════════════════════════ */
+const CALC = { cap: 1000000, risk: 1, entry: 100, stop: 94, target: 112, disc: 0.6, minFee: 20, tax: 0.3 };
+function calcHTML() {
+  const L = CALCTXT;
+  const f = (k, step) => `<label class="block"><span class="text-xs font-bold text-slate-400">${t(L[k])}</span>
+      <input class="lab-in mt-1" type="number" step="${step}" id="calc-${k}" value="${CALC[k]}"></label>`;
+  return `<div class="dia-box reveal" id="calc">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      ${f('cap', 10000)}${f('risk', 0.1)}${f('entry', 0.05)}${f('stop', 0.05)}
+      ${f('target', 0.05)}${f('disc', 0.05)}${f('minFee', 1)}${f('tax', 0.05)}
+    </div>
+    <div id="calc-out" class="mt-4"></div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">${t(L.note)}</p>
+  </div>`;
+}
+function calcRun() {
+  const L = CALCTXT, out = document.getElementById('calc-out'); if (!out) return;
+  const { cap, risk, entry, stop, target, disc, minFee, tax } = CALC;
+  const fee = amt => amt <= 0 ? 0 : Math.max(minFee, Math.floor(amt * 0.001425 * disc));
+  const per = entry - stop;
+  if (!(entry > 0) || !(per > 0) || !(cap > 0)) { out.innerHTML = `<p class="text-sm text-rose-300">${t(L.bad)}</p>`; return; }
+  const riskAmt = cap * risk / 100;
+  let sh = Math.floor(riskAmt / per), capped = false;
+  if (sh * entry > cap) { sh = Math.floor(cap / entry); capped = true; }
+  const pos = sh * entry, buyFee = fee(pos);
+  const lossAtStop = per * sh + buyFee + fee(stop * sh) + Math.floor(stop * sh * tax / 100);
+  const gainAtTgt = (target - entry) * sh - buyFee - fee(target * sh) - Math.floor(target * sh * tax / 100);
+  const rr = (target - entry) / per, be = (buyFee + fee(entry * sh) + entry * sh * tax / 100) / Math.max(pos, 1) * 100;
+  const win = 1 / (1 + Math.max(gainAtTgt, 0) / Math.max(lossAtStop, 1)) * 100;
+  const card = (k, v, sub = '', col = '#f1f5f9') => `<div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3">
+      <p class="text-[11px] font-bold text-slate-400">${t(L[k])}</p><p class="text-lg font-black mt-0.5" style="color:${col}">${v}</p>
+      ${sub ? `<p class="text-[11px] text-slate-500 mt-0.5">${sub}</p>` : ''}</div>`;
+  const lots = Math.floor(sh / 1000), odd = sh % 1000;
+  out.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    ${card('oRisk', NF().format(riskAmt), `${risk}% × ${NF().format(cap)}`)}
+    ${card('oShares', NF().format(sh), `${lots} ${t(L.lot)} + ${odd} ${t(L.odd)}`, '#67e8f9')}
+    ${card('oPos', NF().format(pos), `${NF(1).format(pos / cap * 100)}% ${t(L.ofCap)}${capped ? ' · ' + t(L.capped) : ''}`)}
+    ${card('oRR', '1 : ' + NF(2).format(rr), rr < 1.5 ? t(L.rrLow) : t(L.rrOk), rr < 1.5 ? '#fca5a5' : '#86efac')}
+    ${card('oLoss', '−' + NF().format(lossAtStop), t(L.inclCost), '#fca5a5')}
+    ${card('oGain', (gainAtTgt >= 0 ? '+' : '−') + NF().format(Math.abs(gainAtTgt)), t(L.inclCost), '#86efac')}
+    ${card('oBE', NF(2).format(be) + '%', t(L.beSub))}
+    ${card('oWin', NF(1).format(win) + '%', t(L.winSub))}
+  </div>`;
+}
+function calcInit() {
+  Object.keys(CALC).forEach(k => { const e = document.getElementById('calc-' + k);
+    if (e) e.oninput = () => { CALC[k] = parseFloat(e.value); calcRun(); }; });
+  calcRun();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Rendering
+   ═══════════════════════════════════════════════════════════ */
+function ui(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || ''; }
+const COLS = { 2:'grid md:grid-cols-2 gap-4', 3:'grid md:grid-cols-2 lg:grid-cols-3 gap-4', 4:'grid sm:grid-cols-2 lg:grid-cols-4 gap-4' };
+function hiCode(src) { return src.split('\n').map(l => {
+  let q = null, cut = -1;
+  for (let i = 0; i < l.length; i++) { const ch = l[i];
+    if (q) { if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") { q = ch; continue; }
+    if ((ch === '#' || (ch === '/' && l[i + 1] === '/')) && (i === 0 || /\s/.test(l[i - 1]))) { cut = i; break; } }
+  return cut < 0 ? esc(l) : esc(l.slice(0, cut)) + `<span class="cm">${esc(l.slice(cut))}</span>`; }).join('\n'); }
+
+const BLOCK = {
+  lead: (b) => `<p class="text-slate-300 leading-relaxed">${t(b.p)}</p>`,
+  h3:   (b) => `<h3 class="text-base font-black text-white pt-2">${t(b.t)}</h3>`,
+  note: (b, s) => `<p class="text-sm text-slate-300 leading-relaxed rounded-2xl p-4 border" style="background:${s.c}0f;border-color:${s.c}40"><i class="fa-solid fa-lightbulb mr-2" style="color:${s.c}"></i>${t(b.p)}</p>`,
+  warn: (b) => `<p class="text-sm text-rose-100 leading-relaxed rounded-2xl p-4 border border-rose-500/30 bg-rose-500/5"><i class="fa-solid fa-triangle-exclamation mr-2 text-rose-400"></i>${t(b.p)}</p>`,
+  dia:  (b) => `<div class="dia-box reveal">${DIA[b.k]()}</div>`,
+  lab:  () => labHTML(),
+  calc: () => calcHTML(),
+  code: (b, s) => `<div class="reveal">${b.t ? `<p class="text-xs font-bold mb-2" style="color:${s.c}"><i class="fa-solid fa-code mr-1.5"></i>${t(b.t)}</p>` : ''}<pre class="code"><code>${hiCode(b.src)}</code></pre></div>`,
+  cards:(b, s) => `<div class="${COLS[b.cols || 3]}">` + b.items.map((c, n) => `
+    <article class="reveal bg-slate-900/40 rounded-2xl border border-slate-800 p-5 hover:border-slate-600 transition-colors" data-i="${n % 6}">
+      <div class="flex items-start gap-3">
+        <div class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center border" style="color:${s.c};background:${s.c}14;border-color:${s.c}33"><i class="fa-solid ${c.i} text-sm"></i></div>
+        <div class="min-w-0">
+          <h4 class="font-black text-white text-sm leading-snug">${t(c.t)}</h4>
+          ${c.tag ? `<p class="text-[11px] font-bold mt-1" style="color:${s.c}">${t(c.tag)}</p>` : ''}
+        </div>
+      </div>
+      <p class="text-sm text-slate-400 leading-relaxed mt-3">${t(c.p)}</p>
+      ${c.l ? `<ul class="mt-3 space-y-1.5">${c.l.map(x => `<li class="text-xs text-slate-300 leading-relaxed flex gap-2"><span style="color:${s.c}">▸</span><span>${t(x)}</span></li>`).join('')}</ul>` : ''}
+    </article>`).join('') + `</div>`,
+  steps:(b, s) => `<ol class="grid md:grid-cols-2 gap-4">` + b.items.map((c, n) => `
+    <li class="reveal flex gap-4 bg-slate-900/40 rounded-2xl border border-slate-800 p-5" data-i="${n % 6}">
+      <div class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-black text-sm border" style="color:${s.c};background:${s.c}14;border-color:${s.c}55">${n + 1}</div>
+      <div><h4 class="font-black text-white text-sm">${t(c.t)}</h4><p class="text-sm text-slate-400 leading-relaxed mt-1.5">${t(c.p)}</p></div>
+    </li>`).join('') + `</ol>`,
+  table:(b) => `<div class="table-scroll overflow-x-auto"><table class="w-full text-sm min-w-[680px]">
+    <thead><tr class="text-left text-slate-400 border-b border-slate-800">${b.head.map(h => `<th class="py-3 px-4 font-bold">${t(h)}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-slate-800/60">${b.rows.map(r => `<tr>${r.map((c, i) => `<td class="py-3 px-4 align-top ${i ? 'text-slate-300' : 'text-white font-bold'}">${t(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`,
+};
+
+function renderSections() {
+  document.getElementById('nav').innerHTML = SECTIONS.map(s =>
+    `<a href="#${s.id}" class="px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-500/60 transition-colors">${t(s.nav)}</a>`).join('');
+  document.getElementById('sections').innerHTML = SECTIONS.map(s => `
+  <section id="${s.id}" class="scroll-mt-28">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="p-3 rounded-2xl border" style="color:${s.c};background:${s.c}1a;border-color:${s.c}40;box-shadow:0 0 20px ${s.c}33"><i class="fa-solid ${s.i} text-xl"></i></div>
+      <div>
+        <span class="text-xs uppercase tracking-wider font-bold" style="color:${s.c}">${t(s.eyebrow)}</span>
+        <h2 class="text-2xl font-black text-white">${t(s.h2)}</h2>
+      </div>
+    </div>
+    <div class="gradient-border bg-slate-950/40 rounded-3xl p-6 md:p-8 border border-slate-900 space-y-6">
+      ${s.blocks.map(b => BLOCK[b.type](b, s)).join('')}
+    </div>
+  </section>`).join('');
+  labInit(); calcInit();
+}
+
+let revealObserver = null;
+function armReveals(root) {
+  const els = root.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(e => e.classList.add('in')); return;
+  }
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((es, obs) => {
+      es.forEach(e => { if (!e.isIntersecting) return;
+        setTimeout(() => e.target.classList.add('in'), (+e.target.dataset.i || 0) * 70);
+        obs.unobserve(e.target); });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+  }
+  els.forEach(e => revealObserver.observe(e));
+}
+function rerender() { renderSections(); armReveals(document.querySelector('main')); }
+
+const BTN_ON  = 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/25';
+const BTN_OFF = 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-slate-200';
+function setLanguage(lang) {
+  if (!I18N[lang]) return;
+  LANG = lang;
+  try { localStorage.setItem('kb_lang', lang); } catch (e) {}
+  ['zh','en','fr'].forEach(l => {
+    const b = document.getElementById('lang-' + l);
+    if (b) b.className = (l === lang) ? BTN_ON : BTN_OFF;
+  });
+  document.title = ui('doc.title');
+  document.documentElement.lang = (lang === 'zh') ? 'zh-Hant' : lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = ui(el.dataset.i18n); if (v) el.innerHTML = v;
+  });
+  rerender();
+}
+let _l = 'zh';
+try { const st = localStorage.getItem('kb_lang'); if (['zh','en','fr'].includes(st)) _l = st; } catch (e) {}
+setLanguage(_l);
+</script>
+</body>
+</html>

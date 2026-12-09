@@ -1238,6 +1238,10 @@ const DEFAULT_MODULES = [
     description:{ zh:'三語投資理財入門：複利、通膨與風險，開始投資前的六個步驟，股票、債券、ETF 等資產類別，費用的侵蝕、分散與再平衡，定期定額與各種策略，財報與本益比等估值指標，行為偏誤與詐騙警訊，以及台灣與法國的帳戶與稅務（PEA、assurance-vie、股利計稅）。每張圖都依公式實際計算。', en:'Trilingual introduction to personal investing: compounding, inflation and risk, six steps before you start, stocks, bonds, ETFs and other asset classes, fee drag, diversification and rebalancing, dollar-cost averaging and other strategies, statements and valuation ratios, behavioural biases and fraud warnings, and accounts and tax in Taiwan and France (PEA, assurance-vie, dividend tax). Every chart is computed from its formula.', fr:'Initiation trilingue à l\'investissement : intérêts composés, inflation et risque, six étapes avant de commencer, actions, obligations, ETF et autres classes d\'actifs, poids des frais, diversification et rééquilibrage, investissement programmé et autres stratégies, états financiers et ratios de valorisation, biais comportementaux et escroqueries, comptes et fiscalité à Taïwan et en France (PEA, assurance-vie, dividendes). Chaque graphique est calculé à partir de sa formule.' },
     icon:'fa-coins', color:'from-lime-400 to-green-600',
     cat:'business', file:'business/investing.html', custom:false },
+  { id:'stocks', title:{ zh:'股票技術指標', en:'Candela: Stock Indicators', fr:'Candela : indicateurs boursiers' }, subtitle:{ zh:'K線、成交量與實戰工具', en:'Candles, Volume & Practical Tools', fr:'Bougies, volume & outils pratiques' },
+    description:{ zh:'三語技術分析實戰：K線與型態、量價關係、均線與葛蘭碧法則、支撐壓力與頭肩頂、KD、RSI、MACD、布林通道與 ATR，台股籌碼面（三大法人、融資融券、集保大戶），可互動並能遮住未來練習的K線實驗室，TradingView、XQ、券商 App 的設定方式，Python、Google 試算表與 Pine Script 程式碼，以及交易計畫範本與部位大小計算器。', en:'Trilingual hands-on technical analysis: candles and patterns, price and volume, moving averages and Granville’s rules, support, resistance and head and shoulders, KD, RSI, MACD, Bollinger Bands and ATR, Taiwan positioning data (institutional flows, margin, large holders), an interactive chart lab with a replay mode, how to set up TradingView, XQ and broker apps, Python, Google Sheets and Pine Script code, a trade plan template and a position-size calculator.', fr:'Analyse technique pratique et trilingue : bougies et figures, prix et volume, moyennes mobiles et règles de Granville, supports, résistances et épaule-tête-épaule, KD, RSI, MACD, bandes de Bollinger et ATR, données de positionnement taïwanaises, labo graphique interactif avec mode relecture, configuration de TradingView, XQ et des applis de courtage, code Python, Google Sheets et Pine Script, modèle de plan de trade et calculateur de taille de position.' },
+    icon:'fa-chart-line', color:'from-cyan-400 to-sky-600',
+    cat:'business', file:'business/stock-indicators.html', custom:false },
   { id:'lifestyle',  title:{ zh:'生活風格與精品', en:'Lifestyle & Luxury', fr:'Art de vivre & luxe' },       subtitle:{ zh:'跨領域知識地圖', en:'Cross-Domain Knowledge Map', fr:'Carte des savoirs transversale' },
     description:{ zh:'三語生活風格與精品產業圖譜：美妝、香水、酒類、時尚與款待業，涵蓋成分、品牌世家、風土與工藝技術。', en:'Trilingual atlas of the lifestyle and luxury industries: cosmetics, fragrance, spirits, fashion and hospitality: ingredients, houses, terroirs and craft techniques.', fr:'Atlas trilingue des industries de l\'art de vivre et du luxe : cosmétique, parfum, spiritueux, mode et hospitalité, avec les ingrédients, les maisons, les terroirs et les savoir-faire.' },
     icon:'fa-gem', color:'from-fuchsia-400 to-purple-700',
@@ -1595,6 +1599,7 @@ const MODULE_I18N = {
   fitness:      { fn: 'setLanguage',    btn: 'lang-zh' },
   makeup:       { fn: 'setLanguage',    btn: 'lang-zh' },
   dance:        { fn: 'setLanguage',    btn: 'lang-zh' },
+  stocks:       { fn: 'setLanguage',    btn: 'lang-zh' },
 };
 
 const OPEN_KEY = 'kb_open_module';
